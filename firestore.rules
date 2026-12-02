@@ -204,19 +204,21 @@ service cloud.firestore {
       allow create: if isSignedIn() && isValidId(settingId) && settingId == 'main' &&
         isValidSiteSettings(incoming()) && isAdmin();
       allow update: if isSignedIn() && isValidId(settingId) && settingId == 'main' &&
-        isValidSiteSettings(incoming()) &&
-        incoming().diff(existing()).affectedKeys().hasOnly([
-          'businessName', 'ownerName', 'heroEyebrow', 'heroHeadline', 'heroSubheadline',
-          'heroImageUrl', 'heroImageUrls',
-          'crossSub1Tag', 'crossSub1Title', 'crossSub1Description', 'crossSub1ImageUrl',
-          'crossSub2Tag', 'crossSub2Title', 'crossSub2Description', 'crossSub2ImageUrl',
-          'crossSub3Tag', 'crossSub3Title', 'crossSub3Description', 'crossSub3ImageUrl',
-          'collectionsHeadline', 'collectionsSubtitle',
-          'portfolioHeadline', 'portfolioSubtitle',
-          'consultationHeadline', 'consultationDescription', 'consultationImageUrl', 'consultationBadge',
-          'aboutHeadline', 'aboutDescription', 'phoneNumber', 'whatsappNumber',
-          'whatsappDefaultMessage', 'email', 'address', 'workingHours', 'serviceArea', 'updatedAt'
-        ]) &&
+        isValidSiteSettings(incoming()) && (
+          isAdmin() ||
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'businessName', 'ownerName', 'heroEyebrow', 'heroHeadline', 'heroSubheadline',
+            'heroImageUrl', 'heroImageUrls',
+            'crossSub1Tag', 'crossSub1Title', 'crossSub1Description', 'crossSub1ImageUrl',
+            'crossSub2Tag', 'crossSub2Title', 'crossSub2Description', 'crossSub2ImageUrl',
+            'crossSub3Tag', 'crossSub3Title', 'crossSub3Description', 'crossSub3ImageUrl',
+            'collectionsHeadline', 'collectionsSubtitle',
+            'portfolioHeadline', 'portfolioSubtitle',
+            'consultationHeadline', 'consultationDescription', 'consultationImageUrl', 'consultationBadge',
+            'aboutHeadline', 'aboutDescription', 'phoneNumber', 'whatsappNumber',
+            'whatsappDefaultMessage', 'email', 'address', 'workingHours', 'serviceArea', 'updatedAt'
+          ])
+        ) &&
         isAdmin();
       allow delete: if false;
     }
@@ -231,11 +233,13 @@ service cloud.firestore {
         isAdmin();
       allow update: if isSignedIn() && isValidId(projectId) &&
         isValidProject(incoming()) &&
-        (incoming().createdAt == existing().createdAt || incoming().createdAt == request.time) &&
-        incoming().diff(existing()).affectedKeys().hasOnly([
-          'title', 'category', 'location', 'year', 'description',
-          'imageUrl', 'published', 'sortOrder', 'createdAt', 'updatedAt'
-        ]) &&
+        (incoming().createdAt == existing().createdAt || incoming().createdAt == request.time) && (
+          isAdmin() ||
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'title', 'category', 'location', 'year', 'description',
+            'imageUrl', 'published', 'sortOrder', 'createdAt', 'updatedAt'
+          ])
+        ) &&
         isAdmin();
       allow delete: if isSignedIn() && isValidId(projectId) && isAdmin();
     }
@@ -250,11 +254,13 @@ service cloud.firestore {
         isAdmin();
       allow update: if isSignedIn() && isValidId(serviceId) &&
         isValidService(incoming()) &&
-        (incoming().createdAt == existing().createdAt || incoming().createdAt == request.time) &&
-        incoming().diff(existing()).affectedKeys().hasOnly([
-          'title', 'categoryTag', 'idealSpaces', 'description', 'imageUrl',
-          'sortOrder', 'active', 'createdAt', 'updatedAt'
-        ]) &&
+        (incoming().createdAt == existing().createdAt || incoming().createdAt == request.time) && (
+          isAdmin() ||
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'title', 'categoryTag', 'idealSpaces', 'description', 'imageUrl',
+            'sortOrder', 'active', 'createdAt', 'updatedAt'
+          ])
+        ) &&
         isAdmin();
       allow delete: if isSignedIn() && isValidId(serviceId) && isAdmin();
     }
@@ -269,10 +275,12 @@ service cloud.firestore {
         isAdmin();
       allow update: if isSignedIn() && isValidId(testimonialId) &&
         isValidTestimonial(incoming()) &&
-        (incoming().createdAt == existing().createdAt || incoming().createdAt == request.time) &&
-        incoming().diff(existing()).affectedKeys().hasOnly([
-          'clientName', 'clientRole', 'projectRef', 'quote', 'published', 'sortOrder', 'createdAt', 'updatedAt'
-        ]) &&
+        (incoming().createdAt == existing().createdAt || incoming().createdAt == request.time) && (
+          isAdmin() ||
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'clientName', 'clientRole', 'projectRef', 'quote', 'published', 'sortOrder', 'createdAt', 'updatedAt'
+          ])
+        ) &&
         isAdmin();
       allow delete: if isSignedIn() && isValidId(testimonialId) && isAdmin();
     }
@@ -287,10 +295,12 @@ service cloud.firestore {
         isAdmin();
       allow update: if isSignedIn() && isValidId(faqId) &&
         isValidFaq(incoming()) &&
-        (incoming().createdAt == existing().createdAt || incoming().createdAt == request.time) &&
-        incoming().diff(existing()).affectedKeys().hasOnly([
-          'question', 'answer', 'published', 'sortOrder', 'createdAt', 'updatedAt'
-        ]) &&
+        (incoming().createdAt == existing().createdAt || incoming().createdAt == request.time) && (
+          isAdmin() ||
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'question', 'answer', 'published', 'sortOrder', 'createdAt', 'updatedAt'
+          ])
+        ) &&
         isAdmin();
       allow delete: if isSignedIn() && isValidId(faqId) && isAdmin();
     }
