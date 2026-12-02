@@ -7,10 +7,7 @@ import firebaseConfig from '@/firebase-applet-config.json';
 
 const app = getApps().length > 0 ? getApp() : initializeApp(firebaseConfig);
 
-const databaseId =
-  process.env.NEXT_PUBLIC_FIREBASE_DATABASE_ID?.trim() ||
-  firebaseConfig.firestoreDatabaseId ||
-  '(default)';
+const databaseId = '(default)';
 
 export const db = getFirestore(app, databaseId);
 export const auth = getAuth(app);

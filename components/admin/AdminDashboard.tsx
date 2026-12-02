@@ -316,9 +316,60 @@ export function AdminDashboard({ user }: AdminDashboardProps) {
         )}
 
         {errorMsg && (
-          <p role="alert" className="text-xs font-medium text-red-700 bg-red-50 border border-red-200 px-3.5 py-2.5">
-            {errorMsg}
-          </p>
+          <div role="alert" className="text-xs text-red-800 bg-red-50 border border-red-200 p-4 space-y-2">
+            <p className="font-semibold">{errorMsg}</p>
+            <p className="text-red-700">
+              If your <code className="font-mono">(default)</code> database in Firebase Console (<code className="font-mono">construction1-86284</code> → Firestore Database → <code className="font-mono">(default)</code> → Rules) still has default rules blocking writes, copy the rules from <code className="font-mono">/firestore.rules</code> or click below to copy and publish them in Firebase Console:
+            </p>
+            <button
+              type="button"
+              onClick={() => {
+                const rulesText = `rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isAdmin() {
+      return request.auth != null && (
+        request.auth.token.email == 'merlinfiverr0@gmail.com' ||
+        request.auth.uid == '2dpE6sZJcsNTWhFoqgMYjtdzJPE2'
+      );
+    }
+    match /siteSettings/{settingId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+    match /siteImages/{imageId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+    match /services/{serviceId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+    match /projects/{projectId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+    match /testimonials/{testimonialId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+    match /faqs/{faqId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+    match /admins/{adminId} {
+      allow read, write: if isAdmin();
+    }
+  }
+}`;
+                void navigator.clipboard.writeText(rulesText);
+                setNotice('Copied Firestore rules for (default) to clipboard! Paste and click Publish in Firebase Console → Firestore Database → (default) → Rules.');
+              }}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-red-800 text-white text-xs font-semibold hover:bg-red-900 cursor-pointer"
+            >
+              Copy Firestore Rules for (default) Database
+            </button>
+          </div>
         )}
 
         {/* TAB 1: DEDICATED FIRESTORE IMAGES COLLECTION (siteImages) */}
