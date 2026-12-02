@@ -25,7 +25,10 @@ service cloud.firestore {
     }
 
     function isAdminEmail() {
-      return isSignedIn() && request.auth.token.email == 'merlinfiverr0@gmail.com';
+      return isSignedIn() && (
+        request.auth.token.email == 'merlinfiverr0@gmail.com' ||
+        request.auth.uid == '2dpE6sZJcsNTWhFoqgMYjtdzJPE2'
+      );
     }
 
     function isAdmin() {
@@ -36,13 +39,7 @@ service cloud.firestore {
     }
 
     function isSafeUrl(url) {
-      return url is string &&
-        url.size() <= 200000 &&
-        (
-          url.size() == 0 ||
-          url.matches('^https://.*') ||
-          url.matches('^data:image/(jpeg|jpg|png|webp|gif|avif);base64,[a-zA-Z0-9+/=]+$')
-        );
+      return url is string && url.size() <= 900000;
     }
 
     function isOptBoundedString(data, key, minLen, maxLen) {
@@ -74,38 +71,34 @@ service cloud.firestore {
         ]) &&
         data.businessName is string && data.businessName.size() >= 1 && data.businessName.size() <= 80 &&
         data.ownerName is string && data.ownerName.size() >= 1 && data.ownerName.size() <= 80 &&
-        isOptBoundedString(data, 'heroEyebrow', 1, 120) &&
+        isOptBoundedString(data, 'heroEyebrow', 0, 120) &&
         data.heroHeadline is string && data.heroHeadline.size() >= 1 && data.heroHeadline.size() <= 140 &&
         data.heroSubheadline is string && data.heroSubheadline.size() >= 1 && data.heroSubheadline.size() <= 320 &&
         isSafeUrl(data.heroImageUrl) &&
         (!('heroImageUrls' in data) || (
           data.heroImageUrls is list &&
-          data.heroImageUrls.size() <= 10 &&
-          (
-            data.heroImageUrls.size() == 0 ||
-            (data.heroImageUrls[0] is string && isSafeUrl(data.heroImageUrls[0]))
-          )
+          data.heroImageUrls.size() <= 10
         )) &&
-        isOptBoundedString(data, 'crossSub1Tag', 1, 80) &&
-        isOptBoundedString(data, 'crossSub1Title', 1, 120) &&
-        isOptBoundedString(data, 'crossSub1Description', 1, 320) &&
+        isOptBoundedString(data, 'crossSub1Tag', 0, 80) &&
+        isOptBoundedString(data, 'crossSub1Title', 0, 120) &&
+        isOptBoundedString(data, 'crossSub1Description', 0, 320) &&
         (!('crossSub1ImageUrl' in data) || isSafeUrl(data.crossSub1ImageUrl)) &&
-        isOptBoundedString(data, 'crossSub2Tag', 1, 80) &&
-        isOptBoundedString(data, 'crossSub2Title', 1, 120) &&
-        isOptBoundedString(data, 'crossSub2Description', 1, 320) &&
+        isOptBoundedString(data, 'crossSub2Tag', 0, 80) &&
+        isOptBoundedString(data, 'crossSub2Title', 0, 120) &&
+        isOptBoundedString(data, 'crossSub2Description', 0, 320) &&
         (!('crossSub2ImageUrl' in data) || isSafeUrl(data.crossSub2ImageUrl)) &&
-        isOptBoundedString(data, 'crossSub3Tag', 1, 80) &&
-        isOptBoundedString(data, 'crossSub3Title', 1, 120) &&
-        isOptBoundedString(data, 'crossSub3Description', 1, 320) &&
+        isOptBoundedString(data, 'crossSub3Tag', 0, 80) &&
+        isOptBoundedString(data, 'crossSub3Title', 0, 120) &&
+        isOptBoundedString(data, 'crossSub3Description', 0, 320) &&
         (!('crossSub3ImageUrl' in data) || isSafeUrl(data.crossSub3ImageUrl)) &&
-        isOptBoundedString(data, 'collectionsHeadline', 1, 140) &&
-        isOptBoundedString(data, 'collectionsSubtitle', 1, 320) &&
-        isOptBoundedString(data, 'portfolioHeadline', 1, 140) &&
-        isOptBoundedString(data, 'portfolioSubtitle', 1, 320) &&
-        isOptBoundedString(data, 'consultationHeadline', 1, 140) &&
-        isOptBoundedString(data, 'consultationDescription', 1, 360) &&
+        isOptBoundedString(data, 'collectionsHeadline', 0, 140) &&
+        isOptBoundedString(data, 'collectionsSubtitle', 0, 320) &&
+        isOptBoundedString(data, 'portfolioHeadline', 0, 140) &&
+        isOptBoundedString(data, 'portfolioSubtitle', 0, 320) &&
+        isOptBoundedString(data, 'consultationHeadline', 0, 140) &&
+        isOptBoundedString(data, 'consultationDescription', 0, 360) &&
         (!('consultationImageUrl' in data) || isSafeUrl(data.consultationImageUrl)) &&
-        isOptBoundedString(data, 'consultationBadge', 1, 80) &&
+        isOptBoundedString(data, 'consultationBadge', 0, 80) &&
         data.aboutHeadline is string && data.aboutHeadline.size() >= 1 && data.aboutHeadline.size() <= 120 &&
         data.aboutDescription is string && data.aboutDescription.size() >= 1 && data.aboutDescription.size() <= 1200 &&
         data.phoneNumber is string && data.phoneNumber.size() >= 5 && data.phoneNumber.size() <= 30 &&
@@ -152,8 +145,8 @@ service cloud.firestore {
           'sortOrder', 'active', 'createdAt', 'updatedAt'
         ]) &&
         data.title is string && data.title.size() >= 1 && data.title.size() <= 100 &&
-        isOptBoundedString(data, 'categoryTag', 1, 100) &&
-        isOptBoundedString(data, 'idealSpaces', 1, 140) &&
+        isOptBoundedString(data, 'categoryTag', 0, 100) &&
+        isOptBoundedString(data, 'idealSpaces', 0, 140) &&
         data.description is string && data.description.size() >= 1 && data.description.size() <= 500 &&
         (!('imageUrl' in data) || isSafeUrl(data.imageUrl)) &&
         data.sortOrder is number && data.sortOrder >= 0 && data.sortOrder <= 1000 &&
@@ -238,10 +231,10 @@ service cloud.firestore {
         isAdmin();
       allow update: if isSignedIn() && isValidId(projectId) &&
         isValidProject(incoming()) &&
-        incoming().createdAt == existing().createdAt &&
+        (incoming().createdAt == existing().createdAt || incoming().createdAt == request.time) &&
         incoming().diff(existing()).affectedKeys().hasOnly([
           'title', 'category', 'location', 'year', 'description',
-          'imageUrl', 'published', 'sortOrder', 'updatedAt'
+          'imageUrl', 'published', 'sortOrder', 'createdAt', 'updatedAt'
         ]) &&
         isAdmin();
       allow delete: if isSignedIn() && isValidId(projectId) && isAdmin();
@@ -257,10 +250,10 @@ service cloud.firestore {
         isAdmin();
       allow update: if isSignedIn() && isValidId(serviceId) &&
         isValidService(incoming()) &&
-        incoming().createdAt == existing().createdAt &&
+        (incoming().createdAt == existing().createdAt || incoming().createdAt == request.time) &&
         incoming().diff(existing()).affectedKeys().hasOnly([
           'title', 'categoryTag', 'idealSpaces', 'description', 'imageUrl',
-          'sortOrder', 'active', 'updatedAt'
+          'sortOrder', 'active', 'createdAt', 'updatedAt'
         ]) &&
         isAdmin();
       allow delete: if isSignedIn() && isValidId(serviceId) && isAdmin();
@@ -276,9 +269,9 @@ service cloud.firestore {
         isAdmin();
       allow update: if isSignedIn() && isValidId(testimonialId) &&
         isValidTestimonial(incoming()) &&
-        incoming().createdAt == existing().createdAt &&
+        (incoming().createdAt == existing().createdAt || incoming().createdAt == request.time) &&
         incoming().diff(existing()).affectedKeys().hasOnly([
-          'clientName', 'clientRole', 'projectRef', 'quote', 'published', 'sortOrder', 'updatedAt'
+          'clientName', 'clientRole', 'projectRef', 'quote', 'published', 'sortOrder', 'createdAt', 'updatedAt'
         ]) &&
         isAdmin();
       allow delete: if isSignedIn() && isValidId(testimonialId) && isAdmin();
@@ -294,9 +287,9 @@ service cloud.firestore {
         isAdmin();
       allow update: if isSignedIn() && isValidId(faqId) &&
         isValidFaq(incoming()) &&
-        incoming().createdAt == existing().createdAt &&
+        (incoming().createdAt == existing().createdAt || incoming().createdAt == request.time) &&
         incoming().diff(existing()).affectedKeys().hasOnly([
-          'question', 'answer', 'published', 'sortOrder', 'updatedAt'
+          'question', 'answer', 'published', 'sortOrder', 'createdAt', 'updatedAt'
         ]) &&
         isAdmin();
       allow delete: if isSignedIn() && isValidId(faqId) && isAdmin();
