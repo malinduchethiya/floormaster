@@ -6,6 +6,7 @@ import { ArrowUpRight } from 'lucide-react';
 import gsap from 'gsap';
 import { useGSAP } from '@gsap/react';
 import type { SiteSettings } from '@/lib/types';
+import { SafeImage } from '@/components/SafeImage';
 
 interface HeroCrossSectionProps {
   settings: SiteSettings;
@@ -22,6 +23,7 @@ export function HeroCrossSection({ settings, onSelectTopic }: HeroCrossSectionPr
       tag: settings.crossSub1Tag,
       title: settings.crossSub1Title,
       description: settings.crossSub1Description,
+      imageUrl: settings.crossSub1ImageUrl,
       actionLabel: 'Explore Collections',
       href: '/collections',
     },
@@ -30,6 +32,7 @@ export function HeroCrossSection({ settings, onSelectTopic }: HeroCrossSectionPr
       tag: settings.crossSub2Tag,
       title: settings.crossSub2Title,
       description: settings.crossSub2Description,
+      imageUrl: settings.crossSub2ImageUrl,
       actionLabel: 'View Selected Works',
       href: '/portfolio',
     },
@@ -38,6 +41,7 @@ export function HeroCrossSection({ settings, onSelectTopic }: HeroCrossSectionPr
       tag: settings.crossSub3Tag,
       title: settings.crossSub3Title,
       description: settings.crossSub3Description,
+      imageUrl: settings.crossSub3ImageUrl,
       actionLabel: 'Request Site Assessment',
       topic: settings.crossSub3Title || 'On-Site Flooring Assessment',
     },
@@ -123,6 +127,17 @@ export function HeroCrossSection({ settings, onSelectTopic }: HeroCrossSectionPr
                     {item.number}
                   </span>
                 </div>
+
+                {item.imageUrl && (
+                  <div className="mt-4 aspect-[16/9] w-full rounded-xl overflow-hidden bg-zinc-100">
+                    <SafeImage
+                      src={item.imageUrl}
+                      alt={item.title}
+                      fallbackTitle={item.title}
+                      className="w-full h-full object-cover"
+                    />
+                  </div>
+                )}
 
                 <h2 className="mt-3.5 bc-display text-2xl sm:text-3xl text-[#0F2C59] font-normal leading-snug">
                   {item.title}

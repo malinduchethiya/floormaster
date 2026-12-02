@@ -7,25 +7,23 @@ export const DEFAULT_SITE_SETTINGS: SiteSettings = {
   heroHeadline: 'Exceptional Floors. Endless Possibilities.',
   heroSubheadline:
     'Transforming residential villas, commercial galleries, and architectural spaces across Sri Lanka with seamless titanium cement, diamond-polished concrete, and lasting surface finishes.',
-  heroImageUrl: '/images/hero-architectural-floor.jpg',
-  heroImageUrls: [
-    '/images/hero-architectural-floor.jpg',
-    '/images/hero-titanium-flooring.jpg',
-    '/images/concrete-cut-polish.jpg',
-    '/images/epoxy-metallic-flooring.jpg',
-  ],
+  heroImageUrl: '',
+  heroImageUrls: [],
   crossSub1Tag: 'Architectural Finishes',
   crossSub1Title: 'Titanium, Timber & Epoxy Systems',
   crossSub1Description:
     'Seven specialized flooring disciplines crafted for contemporary residences, boutique hospitality, and commercial interiors across Sri Lanka.',
+  crossSub1ImageUrl: '',
   crossSub2Tag: 'Substrate Precision',
   crossSub2Title: 'Diamond Grinding & Moisture Control',
   crossSub2Description:
     'Planetary dust-extracted diamond tooling, digital subfloor humidity verification, and lithium silicate densification for zero-peel permanence.',
+  crossSub2ImageUrl: '',
   crossSub3Tag: 'Islandwide Dispatch',
   crossSub3Title: 'On-Site Inspection & Sample Boards',
   crossSub3Description:
     'Direct site evaluation anywhere in Sri Lanka with physical finish sample boards, laser measurement, and transparent square-foot proposals.',
+  crossSub3ImageUrl: '',
   collectionsHeadline: 'Seven architectural flooring disciplines.',
   collectionsSubtitle:
     'Select any of our specialized flooring systems below to review material applications and request a custom consultation.',
@@ -35,7 +33,7 @@ export const DEFAULT_SITE_SETTINGS: SiteSettings = {
   consultationHeadline: 'Begin a conversation about your space.',
   consultationDescription:
     'Arrange an on-site moisture and substrate assessment anywhere in Sri Lanka. We bring physical finish samples and prepare a clear, itemized proposal.',
-  consultationImageUrl: '/images/epoxy-metallic-flooring.jpg',
+  consultationImageUrl: '',
   consultationBadge: 'Islandwide · Mon–Sat',
   aboutHeadline: 'More Than Just Flooring. It’s the Foundation of Every Beautiful Space.',
   aboutDescription:
@@ -58,7 +56,7 @@ export const DEFAULT_SERVICES: ServiceItem[] = [
     idealSpaces: 'Villas · Living Spaces · Boutique Hotels · Galleries',
     description:
       'Seamless hand-troweled architectural titanium cement finishes crafted for contemporary residences, boutique villas, and serene commercial interiors.',
-    imageUrl: '/images/hero-architectural-floor.jpg',
+    imageUrl: '',
     sortOrder: 1,
     active: true,
   },
@@ -69,7 +67,7 @@ export const DEFAULT_SERVICES: ServiceItem[] = [
     idealSpaces: 'Commercial Concourses · Atriums · Retail · Warehouses',
     description:
       'Precision diamond-ground and mechanically densified structural concrete slabs delivering high-clarity sheen, dust-proof durability, and lasting architectural calm.',
-    imageUrl: '/images/concrete-cut-polish.jpg',
+    imageUrl: '',
     sortOrder: 2,
     active: true,
   },
@@ -80,7 +78,7 @@ export const DEFAULT_SERVICES: ServiceItem[] = [
     idealSpaces: 'Showrooms · Design Studios · Production Facilities · Retail',
     description:
       'High-build industrial epoxy coatings alongside bespoke three-dimensional metallic resin systems formulated for showrooms, studios, and modern workspaces.',
-    imageUrl: '/images/epoxy-metallic-flooring.jpg',
+    imageUrl: '',
     sortOrder: 3,
     active: true,
   },
@@ -91,7 +89,7 @@ export const DEFAULT_SERVICES: ServiceItem[] = [
     idealSpaces: 'Master Suites · Private Lounges · Resort Pavilions',
     description:
       'Warm engineered hardwood, solid timber planks, and precision wood decking installed with moisture-barrier subfloor preparation and tropical-stable satin oils.',
-    imageUrl: '/images/wooden-flooring.jpg',
+    imageUrl: '',
     sortOrder: 4,
     active: true,
   },
@@ -102,7 +100,7 @@ export const DEFAULT_SERVICES: ServiceItem[] = [
     idealSpaces: 'Rooftop Terraces · Wet Areas · Balconies · Ground Slabs',
     description:
       'Structural membrane waterproofing, damp-proof subfloor treatments, and penetrating mineral sealers that protect slabs and terraces against tropical monsoon climates.',
-    imageUrl: '/images/waterproofing-sealing.jpg',
+    imageUrl: '',
     sortOrder: 5,
     active: true,
   },
@@ -113,7 +111,7 @@ export const DEFAULT_SERVICES: ServiceItem[] = [
     idealSpaces: 'Executive Suites · Boardrooms · Hotel Corridors · Lounges',
     description:
       'Acoustic commercial carpet tiles, hospitality corridor broadloom, and custom executive carpeting installed for hotels, boardrooms, and refined workspaces.',
-    imageUrl: '/images/carpeting-works.jpg',
+    imageUrl: '',
     sortOrder: 6,
     active: true,
   },
@@ -124,7 +122,7 @@ export const DEFAULT_SERVICES: ServiceItem[] = [
     idealSpaces: 'Private Renovations · New Villas · Commercial Fit-Outs',
     description:
       'Complete floor screed preparation, custom floor designing, masonry, partitioning, and architectural renovation works executed with single-source accountability.',
-    imageUrl: '/images/project-renovation.jpg',
+    imageUrl: '',
     sortOrder: 7,
     active: true,
   },
@@ -139,7 +137,7 @@ export const DEFAULT_PROJECTS: Project[] = [
     year: '2025',
     description:
       'Continuous matte-satin titanium cement floor laid across open-plan living and indoor-outdoor courtyard transitions with custom expansion detailing.',
-    imageUrl: '/images/hero-titanium-flooring.jpg',
+    imageUrl: '',
     published: true,
     sortOrder: 1,
   },
@@ -151,7 +149,7 @@ export const DEFAULT_PROJECTS: Project[] = [
     year: '2025',
     description:
       'Multi-stage planetary diamond grinding, lithium silicate densification, and precision control-joint sawing for a high-traffic commercial interior.',
-    imageUrl: '/images/concrete-cut-polish.jpg',
+    imageUrl: '',
     published: true,
     sortOrder: 2,
   },
@@ -163,7 +161,7 @@ export const DEFAULT_PROJECTS: Project[] = [
     year: '2024',
     description:
       'Self-leveling three-coat metallic epoxy system with custom warm bronze and stone pigment dispersion over a vapor-sealed concrete substrate.',
-    imageUrl: '/images/epoxy-metallic-flooring.jpg',
+    imageUrl: '',
     published: true,
     sortOrder: 3,
   },
@@ -175,7 +173,7 @@ export const DEFAULT_PROJECTS: Project[] = [
     year: '2024',
     description:
       'Precision-milled engineered timber flooring with acoustic underlayment and natural matte oil protection tailored for tropical humidity stability.',
-    imageUrl: '/images/wooden-flooring.jpg',
+    imageUrl: '',
     published: true,
     sortOrder: 4,
   },
@@ -187,7 +185,7 @@ export const DEFAULT_PROJECTS: Project[] = [
     year: '2025',
     description:
       'Multi-layer elastomeric waterproofing membrane and UV-stable penetrating floor sealer engineered for exposed architectural concrete slabs.',
-    imageUrl: '/images/waterproofing-sealing.jpg',
+    imageUrl: '',
     published: true,
     sortOrder: 5,
   },
@@ -199,7 +197,7 @@ export const DEFAULT_PROJECTS: Project[] = [
     year: '2025',
     description:
       'High-density textured commercial carpeting with seamless threshold transitions and subfloor leveling for quiet, refined workspace acoustics.',
-    imageUrl: '/images/carpeting-works.jpg',
+    imageUrl: '',
     published: true,
     sortOrder: 6,
   },

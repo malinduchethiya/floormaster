@@ -2,7 +2,7 @@
   "entities": {
     "SiteSettings": {
       "title": "SiteSettings",
-      "description": "Public business details, hero copy, cross-section subsections, page headings, and WhatsApp/phone contact settings managed by the site owner.",
+      "description": "Public business details, hero copy, cross-section subsections, page headings, Firestore-stored images, and WhatsApp/phone contact settings managed by the site owner.",
       "type": "object",
       "properties": {
         "businessName": {
@@ -37,13 +37,13 @@
         },
         "heroImageUrl": {
           "type": "string",
-          "minLength": 1,
-          "maxLength": 500,
-          "description": "Primary architectural hero image URL or local asset path."
+          "minLength": 0,
+          "maxLength": 200000,
+          "description": "Primary architectural hero image stored in Firestore as base64 Data URL or https URL."
         },
         "heroImageUrls": {
           "type": "array",
-          "description": "Ordered list of hero slideshow image URLs or local asset paths (1 to 10 images)."
+          "description": "Ordered list of hero slideshow images stored in Firestore (0 to 10 images)."
         },
         "crossSub1Tag": {
           "type": "string",
@@ -63,6 +63,12 @@
           "maxLength": 320,
           "description": "Cross-section subsection 1 description."
         },
+        "crossSub1ImageUrl": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 200000,
+          "description": "Optional Firestore image for cross-section subsection 1."
+        },
         "crossSub2Tag": {
           "type": "string",
           "minLength": 1,
@@ -81,6 +87,12 @@
           "maxLength": 320,
           "description": "Cross-section subsection 2 description."
         },
+        "crossSub2ImageUrl": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 200000,
+          "description": "Optional Firestore image for cross-section subsection 2."
+        },
         "crossSub3Tag": {
           "type": "string",
           "minLength": 1,
@@ -98,6 +110,12 @@
           "minLength": 1,
           "maxLength": 320,
           "description": "Cross-section subsection 3 description."
+        },
+        "crossSub3ImageUrl": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 200000,
+          "description": "Optional Firestore image for cross-section subsection 3."
         },
         "collectionsHeadline": {
           "type": "string",
@@ -137,9 +155,9 @@
         },
         "consultationImageUrl": {
           "type": "string",
-          "minLength": 1,
-          "maxLength": 500,
-          "description": "Consultation CTA image URL or local asset path."
+          "minLength": 0,
+          "maxLength": 200000,
+          "description": "Consultation CTA image stored in Firestore as base64 Data URL or https URL."
         },
         "consultationBadge": {
           "type": "string",
@@ -272,9 +290,9 @@
         },
         "imageUrl": {
           "type": "string",
-          "minLength": 1,
-          "maxLength": 500,
-          "description": "Project photograph URL or local asset path."
+          "minLength": 0,
+          "maxLength": 200000,
+          "description": "Project photograph stored in Firestore as base64 Data URL or https URL."
         },
         "published": {
           "type": "boolean",
@@ -339,9 +357,9 @@
         },
         "imageUrl": {
           "type": "string",
-          "minLength": 1,
-          "maxLength": 500,
-          "description": "Collection feature photograph URL or local asset path."
+          "minLength": 0,
+          "maxLength": 200000,
+          "description": "Collection feature photograph stored in Firestore as base64 Data URL or https URL."
         },
         "sortOrder": {
           "type": "number",

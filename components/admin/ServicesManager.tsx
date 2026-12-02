@@ -1,16 +1,16 @@
 'use client';
 
 import { useState } from 'react';
-import { Pencil, Plus, Trash2, X } from 'lucide-react';
+import { Pencil, Plus, Trash2, Upload, X } from 'lucide-react';
 import {
   createService,
   deleteService,
   updateService,
 } from '@/lib/firestore-service';
-import {
-  LOCAL_IMAGE_PRESETS,
-  type ServiceFormInput,
-  type ServiceItem,
+import { fileToFirestoreDataUrl } from '@/lib/image-upload';
+import type {
+  ServiceFormInput,
+  ServiceItem,
 } from '@/lib/types';
 import { validateService } from '@/lib/validation';
 import { SafeImage } from '@/components/SafeImage';
@@ -25,7 +25,7 @@ function emptyServiceForm(nextOrder: number): ServiceFormInput {
     categoryTag: 'Architectural Flooring System',
     idealSpaces: 'Residences · Commercial Galleries · Hospitality',
     description: '',
-    imageUrl: '/images/hero-architectural-floor.jpg',
+    imageUrl: '',
     sortOrder: nextOrder,
     active: true,
   };
@@ -37,6 +37,7 @@ export function ServicesManager({ services }: ServicesManagerProps) {
   const [form, setForm] = useState<ServiceFormInput>(() =>
     emptyServiceForm(services.length + 1)
   );
+  const [isUploadingImage, setIsUploadingImage] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [feedback, setFeedback] = useState<string | null>(null);
   const [submitError, setSubmitError] = useState<string | null>(null);
@@ -59,7 +60,7 @@ export function ServicesManager({ services }: ServicesManagerProps) {
       categoryTag: service.categoryTag,
       idealSpaces: service.idealSpaces,
       description: service.description,
-      imageUrl: service.imageUrl,
+      imageUrl: service.imageUrl.startsWith('/images/') ? '' : service.imageUrl,
       sortOrder: service.sortOrder,
       active: service.active,
     });
@@ -76,6 +77,32 @@ export function ServicesManager({ services }: ServicesManagerProps) {
     setSubmitError(null);
   };
 
+  const handleImageFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    setIsUploadingImage(true);
+    setSubmitError(null);
+    try {
+      const dataUrl = await fileToFirestoreDataUrl(file, 1100);
+      setForm((prev) => ({ ...prev, imageUrl: dataUrl }));
+      if (errors.imageUrl) {
+        setErrors((prev) => {
+          const next = { ...prev };
+          delete next.imageUrl;
+          return next;
+        });
+      }
+    } catch (err) {
+      setSubmitError(
+        err instanceof Error ? err.message : 'Could not encode image for Firestore.'
+      );
+    } finally {
+      setIsUploadingImage(false);
+      e.target.value = '';
+    }
+  };
+
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
     const validation = validateService(form);
@@ -90,14 +117,18 @@ export function ServicesManager({ services }: ServicesManagerProps) {
     try {
       if (editingId) {
         await updateService(editingId, form);
-        setFeedback(`Synced "${form.title.trim()}" to Firestore.`);
+        setFeedback(`Synced "${form.title.trim()}" and its image to Firestore.`);
       } else {
         await createService(form);
-        setFeedback(`Added "${form.title.trim()}" to Firestore.`);
+        setFeedback(`Added "${form.title.trim()}" and its image to Firestore.`);
       }
       closeForm();
-    } catch {
-      setSubmitError('Could not save collection to Firestore. Confirm admin permissions.');
+    } catch (err) {
+      setSubmitError(
+        err instanceof Error
+          ? `Could not save collection to Firestore: ${err.message}`
+          : 'Could not save collection to Firestore.'
+      );
     } finally {
       setIsSubmitting(false);
     }
@@ -147,7 +178,7 @@ export function ServicesManager({ services }: ServicesManagerProps) {
             Flooring &amp; Surface Collections ({services.length})
           </h2>
           <p className="mt-0.5 text-xs text-zinc-500">
-            Every collection item below is stored in Firestore (`services` collection) and rendered directly on the Overview and Collections pages.
+            Every collection item and its uploaded image are stored directly in Firestore (`services` collection) and rendered on the Overview and Collections pages.
           </p>
         </div>
 
@@ -282,32 +313,59 @@ export function ServicesManager({ services }: ServicesManagerProps) {
             )}
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-12 gap-4 items-start">
-            <div className="md:col-span-8 space-y-2">
-              <label htmlFor="svc-imageUrl" className="block text-xs font-medium text-zinc-700">
-                Collection Feature Image URL (https:// or /images/...)
-              </label>
-              <input
-                id="svc-imageUrl"
-                type="text"
-                maxLength={500}
-                value={form.imageUrl}
-                onChange={(e) => setForm((s) => ({ ...s, imageUrl: e.target.value }))}
-                className="w-full px-3.5 py-2 text-sm border border-zinc-300 text-zinc-950 focus:outline-none focus:border-zinc-950"
-              />
-              {errors.imageUrl && <p className="text-xs text-red-700">{errors.imageUrl}</p>}
-              <div className="flex flex-wrap gap-1.5 pt-1">
-                {LOCAL_IMAGE_PRESETS.map((preset) => (
-                  <button
-                    key={preset.url}
-                    type="button"
-                    onClick={() => setForm((s) => ({ ...s, imageUrl: preset.url }))}
-                    className="px-2.5 py-1 text-xs border border-zinc-200 text-zinc-700 hover:bg-zinc-100 cursor-pointer"
-                  >
-                    {preset.label}
-                  </button>
-                ))}
+          <div className="grid grid-cols-1 md:grid-cols-12 gap-4 items-start border border-zinc-200 p-4 bg-zinc-50/50">
+            <div className="md:col-span-8 space-y-3">
+              <div>
+                <span className="block text-xs font-semibold text-zinc-800">
+                  Collection Feature Image (Stored in Firestore)
+                </span>
+                <p className="text-xs text-zinc-500 mt-0.5">
+                  Upload an image from your computer to store directly in this Firestore collection document, or paste an `https://` URL.
+                </p>
               </div>
+
+              <div className="flex flex-wrap items-center gap-2">
+                <label className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold bg-emerald-800 text-white hover:bg-emerald-700 cursor-pointer">
+                  <Upload className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span>{isUploadingImage ? 'Encoding...' : 'Upload Image to Firestore'}</span>
+                  <input
+                    type="file"
+                    accept="image/*"
+                    disabled={isUploadingImage}
+                    onChange={handleImageFileChange}
+                    className="sr-only"
+                  />
+                </label>
+
+                {form.imageUrl && (
+                  <button
+                    type="button"
+                    onClick={() => setForm((s) => ({ ...s, imageUrl: '' }))}
+                    className="px-3 py-2 text-xs font-medium border border-zinc-300 text-red-700 hover:bg-red-50 cursor-pointer"
+                  >
+                    Remove Image
+                  </button>
+                )}
+              </div>
+
+              <div>
+                <label htmlFor="svc-imageUrl" className="block text-[11px] font-medium text-zinc-600 mb-1">
+                  Or External https:// Image URL
+                </label>
+                <input
+                  id="svc-imageUrl"
+                  type="text"
+                  value={form.imageUrl.startsWith('data:image/') ? '' : form.imageUrl}
+                  onChange={(e) => setForm((s) => ({ ...s, imageUrl: e.target.value }))}
+                  placeholder={
+                    form.imageUrl.startsWith('data:image/')
+                      ? 'Uploaded image encoded for Firestore'
+                      : 'https://...'
+                  }
+                  className="w-full px-3.5 py-2 text-sm bg-white border border-zinc-300 text-zinc-950 focus:outline-none focus:border-zinc-950"
+                />
+              </div>
+              {errors.imageUrl && <p className="text-xs text-red-700">{errors.imageUrl}</p>}
             </div>
 
             <div className="md:col-span-4">
@@ -315,7 +373,7 @@ export function ServicesManager({ services }: ServicesManagerProps) {
                 <SafeImage
                   src={form.imageUrl}
                   alt="Collection image preview"
-                  fallbackTitle="Preview"
+                  fallbackTitle="No image in Firestore"
                   className="w-full h-full object-cover"
                 />
               </div>
@@ -338,7 +396,7 @@ export function ServicesManager({ services }: ServicesManagerProps) {
           <div className="flex items-center gap-3 pt-2">
             <button
               type="submit"
-              disabled={isSubmitting}
+              disabled={isSubmitting || isUploadingImage}
               className="px-4 py-2 text-sm font-medium bg-zinc-950 text-white hover:bg-zinc-800 disabled:opacity-50 cursor-pointer"
             >
               {isSubmitting ? 'Syncing to Firestore...' : editingId ? 'Save to Firestore' : 'Add to Firestore'}
@@ -372,7 +430,7 @@ export function ServicesManager({ services }: ServicesManagerProps) {
                   <SafeImage
                     src={service.imageUrl}
                     alt={service.title}
-                    fallbackTitle={service.title}
+                    fallbackTitle="No image"
                     className="w-full h-full object-cover"
                   />
                 </div>
@@ -382,7 +440,8 @@ export function ServicesManager({ services }: ServicesManagerProps) {
                   </h3>
                   <p className="mt-0.5 text-xs text-zinc-500 tabular-nums">
                     Order {service.sortOrder} · {service.categoryTag} ·{' '}
-                    {service.active ? 'Published' : 'Hidden'}
+                    {service.active ? 'Published' : 'Hidden'} ·{' '}
+                    {service.imageUrl ? 'Image Saved in Firestore' : 'No Image Uploaded Yet'}
                   </p>
                   <p className="mt-0.5 text-[11px] text-emerald-800">
                     {service.idealSpaces}
@@ -408,7 +467,7 @@ export function ServicesManager({ services }: ServicesManagerProps) {
                   className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium border border-zinc-200 text-zinc-800 hover:bg-zinc-50 cursor-pointer"
                 >
                   <Pencil className="w-3.5 h-3.5" aria-hidden="true" />
-                  <span>Edit</span>
+                  <span>Edit / Upload Image</span>
                 </button>
 
                 {confirmDeleteId === service.id ? (

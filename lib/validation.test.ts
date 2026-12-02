@@ -34,20 +34,19 @@ test('phone and WhatsApp URL builders sanitize formatting cleanly', () => {
   assert.equal(buildWhatsAppUrl(''), '/request-consultation');
 });
 
-test('isSafeImageUrl allows https and local /images paths while blocking unsafe schemes', () => {
-  assert.equal(isSafeImageUrl('/images/hero-construction.jpg'), true);
+test('isSafeImageUrl allows Firestore base64 data images and https URLs while blocking local paths and unsafe schemes', () => {
+  assert.equal(isSafeImageUrl('data:image/jpeg;base64,/9j/4AAQSkZJRg=='), true);
   assert.equal(isSafeImageUrl('https://example.com/photo.jpg'), true);
+  assert.equal(isSafeImageUrl('/images/hero-construction.jpg'), false);
   assert.equal(isSafeImageUrl('javascript:alert(1)'), false);
   assert.equal(isSafeImageUrl('data:image/svg+xml,<svg/>'), false);
   assert.equal(isSafeImageUrl('http://insecure.example.com/photo.jpg'), false);
-  assert.equal(isSafeImageUrl('/images/../etc/passwd'), false);
 });
 
 test('validateSiteSettings accepts default settings and rejects empty or unsafe inputs', () => {
   const valid = validateSiteSettings(DEFAULT_SITE_SETTINGS);
   assert.equal(valid.ok, true);
   assert.equal(valid.sanitized?.businessName, DEFAULT_SITE_SETTINGS.businessName);
-  assert.ok((valid.sanitized?.heroImageUrls.length ?? 0) >= 1);
 
   const invalid = validateSiteSettings({
     ...DEFAULT_SITE_SETTINGS,
@@ -70,7 +69,7 @@ test('validateProject enforces blueprint schema bounds and category enum', () =>
     location: 'Riverfront',
     year: '2026',
     description: 'Deep reinforced concrete foundation works.',
-    imageUrl: '/images/project-structural.jpg',
+    imageUrl: 'data:image/jpeg;base64,/9j/4AAQSkZJRg==',
     published: true,
     sortOrder: 3,
   });
@@ -102,7 +101,7 @@ test('validateService enforces required fields and length caps', () => {
     categoryTag: 'Architectural Cementitious Finish',
     idealSpaces: 'Villas · Living Spaces · Boutique Hotels',
     description: 'Seamless hand-troweled architectural titanium cement finishes.',
-    imageUrl: '/images/hero-architectural-floor.jpg',
+    imageUrl: 'data:image/jpeg;base64,/9j/4AAQSkZJRg==',
     sortOrder: 2,
     active: true,
   });
@@ -166,10 +165,9 @@ test('gallery filtering, search, sorting, and inquiry composition behave determi
   );
   assert.equal(filterProjectsByCategory(DEFAULT_PROJECTS, 'All').length, DEFAULT_PROJECTS.length);
 
-  const boulderMatches = searchProjects(DEFAULT_PROJECTS, 'All', 'boulder');
-  assert.equal(boulderMatches.length, 1);
-  assert.equal(boulderMatches[0].title, 'Ridge House');
-  assert.equal(searchProjects(DEFAULT_PROJECTS, 'Commercial', 'boulder').length, 0);
+  const titaniumMatches = searchProjects(DEFAULT_PROJECTS, 'All', 'titanium');
+  assert.equal(titaniumMatches.length, 1);
+  assert.equal(searchProjects(DEFAULT_PROJECTS, 'Commercial', 'titanium').length, 0);
 
   const sorted = sortByOrder([
     { sortOrder: 5, name: 'B' },
@@ -188,4 +186,3 @@ test('gallery filtering, search, sorting, and inquiry composition behave determi
   assert.match(msg, /Residential/);
   assert.match(msg, /2-story home estimate/);
 });
-

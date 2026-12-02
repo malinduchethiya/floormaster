@@ -55,24 +55,27 @@ function strOrDefault(value: unknown, fallback: string): string {
   return s.length > 0 ? s : fallback;
 }
 
+function cleanFirestoreImage(value: unknown): string {
+  const s = typeof value === 'string' ? value.trim() : '';
+  if (!s || s.startsWith('/images/')) return '';
+  return s;
+}
+
 function mapSiteSettings(data: Record<string, unknown>): SiteSettings {
-  const primaryHeroImageUrl = strOrDefault(
-    data.heroImageUrl,
-    DEFAULT_SITE_SETTINGS.heroImageUrl
-  );
+  const primaryHeroImageUrl = cleanFirestoreImage(data.heroImageUrl);
 
   const parsedHeroImageUrls = Array.isArray(data.heroImageUrls)
     ? data.heroImageUrls
-        .map((item) => (typeof item === 'string' ? item.trim() : ''))
+        .map((item) => cleanFirestoreImage(item))
         .filter(Boolean)
     : [];
 
   const heroImageUrls =
     parsedHeroImageUrls.length > 0
       ? parsedHeroImageUrls
-      : data.heroImageUrl
+      : primaryHeroImageUrl
         ? [primaryHeroImageUrl]
-        : DEFAULT_SITE_SETTINGS.heroImageUrls;
+        : [];
 
   return {
     businessName: strOrDefault(data.businessName, DEFAULT_SITE_SETTINGS.businessName),
@@ -88,18 +91,21 @@ function mapSiteSettings(data: Record<string, unknown>): SiteSettings {
       data.crossSub1Description,
       DEFAULT_SITE_SETTINGS.crossSub1Description
     ),
+    crossSub1ImageUrl: cleanFirestoreImage(data.crossSub1ImageUrl),
     crossSub2Tag: strOrDefault(data.crossSub2Tag, DEFAULT_SITE_SETTINGS.crossSub2Tag),
     crossSub2Title: strOrDefault(data.crossSub2Title, DEFAULT_SITE_SETTINGS.crossSub2Title),
     crossSub2Description: strOrDefault(
       data.crossSub2Description,
       DEFAULT_SITE_SETTINGS.crossSub2Description
     ),
+    crossSub2ImageUrl: cleanFirestoreImage(data.crossSub2ImageUrl),
     crossSub3Tag: strOrDefault(data.crossSub3Tag, DEFAULT_SITE_SETTINGS.crossSub3Tag),
     crossSub3Title: strOrDefault(data.crossSub3Title, DEFAULT_SITE_SETTINGS.crossSub3Title),
     crossSub3Description: strOrDefault(
       data.crossSub3Description,
       DEFAULT_SITE_SETTINGS.crossSub3Description
     ),
+    crossSub3ImageUrl: cleanFirestoreImage(data.crossSub3ImageUrl),
     collectionsHeadline: strOrDefault(
       data.collectionsHeadline,
       DEFAULT_SITE_SETTINGS.collectionsHeadline
@@ -124,10 +130,7 @@ function mapSiteSettings(data: Record<string, unknown>): SiteSettings {
       data.consultationDescription,
       DEFAULT_SITE_SETTINGS.consultationDescription
     ),
-    consultationImageUrl: strOrDefault(
-      data.consultationImageUrl,
-      DEFAULT_SITE_SETTINGS.consultationImageUrl
-    ),
+    consultationImageUrl: cleanFirestoreImage(data.consultationImageUrl),
     consultationBadge: strOrDefault(
       data.consultationBadge,
       DEFAULT_SITE_SETTINGS.consultationBadge
@@ -158,7 +161,7 @@ function mapProject(id: string, data: Record<string, unknown>): Project {
     location: String(data.location ?? ''),
     year: String(data.year ?? '2026'),
     description: String(data.description ?? ''),
-    imageUrl: strOrDefault(data.imageUrl, '/images/hero-construction.jpg'),
+    imageUrl: cleanFirestoreImage(data.imageUrl),
     published: Boolean(data.published),
     sortOrder: typeof data.sortOrder === 'number' ? data.sortOrder : 0,
   };
@@ -182,10 +185,7 @@ function mapService(id: string, data: Record<string, unknown>): ServiceItem {
       matchedDefault?.idealSpaces ?? 'Residential · Commercial · Hospitality'
     ),
     description: String(data.description ?? ''),
-    imageUrl: strOrDefault(
-      data.imageUrl,
-      matchedDefault?.imageUrl ?? '/images/hero-architectural-floor.jpg'
-    ),
+    imageUrl: cleanFirestoreImage(data.imageUrl),
     sortOrder: typeof data.sortOrder === 'number' ? data.sortOrder : 0,
     active: Boolean(data.active),
   };

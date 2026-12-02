@@ -9,9 +9,11 @@ import {
   type TestimonialFormInput,
 } from './types';
 
-const SAFE_LOCAL_IMAGE_RE = /^\/images\/[a-zA-Z0-9_\-.]+$/;
+const SAFE_DATA_IMAGE_RE =
+  /^data:image\/(jpeg|jpg|png|webp|gif|avif);base64,[a-zA-Z0-9+/=]+$/;
 const SAFE_HTTPS_URL_RE = /^https:\/\/[^\s]+$/;
 const YEAR_RE = /^[0-9]{4}$/;
+const MAX_IMAGE_DATA_LENGTH = 200000;
 
 export function sanitizePhoneForTel(phone: string): string {
   const trimmed = phone.trim();
@@ -41,9 +43,9 @@ export function buildWhatsAppUrl(whatsappNumber: string, message?: string): stri
 }
 
 export function isSafeImageUrl(url: string): boolean {
-  const trimmed = url.trim();
-  if (trimmed.length < 1 || trimmed.length > 500) return false;
-  if (SAFE_LOCAL_IMAGE_RE.test(trimmed)) return true;
+  const trimmed = (url ?? '').trim();
+  if (trimmed.length < 1 || trimmed.length > MAX_IMAGE_DATA_LENGTH) return false;
+  if (SAFE_DATA_IMAGE_RE.test(trimmed)) return true;
   if (SAFE_HTTPS_URL_RE.test(trimmed)) {
     try {
       const parsed = new URL(trimmed);
@@ -53,6 +55,12 @@ export function isSafeImageUrl(url: string): boolean {
     }
   }
   return false;
+}
+
+export function isOptionalSafeImageUrl(url: string): boolean {
+  const trimmed = (url ?? '').trim();
+  if (trimmed.length === 0) return true;
+  return isSafeImageUrl(trimmed);
 }
 
 export function composeInquiryMessage(
@@ -194,29 +202,39 @@ export function validateSiteSettings(
         ? [input.heroImageUrl.trim()]
         : [];
 
-  if (rawSlideUrls.length === 0) {
-    errors.heroImageUrl = 'At least one hero image is required.';
-    errors.heroImageUrls = 'Add at least one image to the hero slideshow.';
-  } else if (rawSlideUrls.length > 10) {
+  if (rawSlideUrls.length > 10) {
     errors.heroImageUrls = 'Hero slideshow can include at most 10 images.';
-  } else {
+  } else if (rawSlideUrls.length > 0) {
     const invalidSlide = rawSlideUrls.find((url) => !isSafeImageUrl(url));
     if (invalidSlide) {
       errors.heroImageUrl =
-        'Every hero image must be an https:// URL or a /images/... path (max 500 chars).';
+        'Every hero image must be uploaded to Firestore or a valid https:// URL.';
       errors.heroImageUrls =
-        'Every slideshow image must be an https:// URL or a /images/... path (max 500 chars).';
+        'Every slideshow image must be uploaded to Firestore or a valid https:// URL.';
     }
   }
 
   const primaryHeroUrl = rawSlideUrls[0] ?? input.heroImageUrl?.trim() ?? '';
-  if (!isSafeImageUrl(primaryHeroUrl)) {
-    errors.heroImageUrl = 'Hero image must be an https:// URL or a /images/... path (max 500 chars).';
+  if (!isOptionalSafeImageUrl(primaryHeroUrl)) {
+    errors.heroImageUrl = 'Hero image must be uploaded to Firestore or a valid https:// URL.';
   }
 
-  if (!isSafeImageUrl(input.consultationImageUrl ?? '')) {
+  if (!isOptionalSafeImageUrl(input.crossSub1ImageUrl ?? '')) {
+    errors.crossSub1ImageUrl =
+      'Subsection 1 image must be uploaded to Firestore or a valid https:// URL.';
+  }
+  if (!isOptionalSafeImageUrl(input.crossSub2ImageUrl ?? '')) {
+    errors.crossSub2ImageUrl =
+      'Subsection 2 image must be uploaded to Firestore or a valid https:// URL.';
+  }
+  if (!isOptionalSafeImageUrl(input.crossSub3ImageUrl ?? '')) {
+    errors.crossSub3ImageUrl =
+      'Subsection 3 image must be uploaded to Firestore or a valid https:// URL.';
+  }
+
+  if (!isOptionalSafeImageUrl(input.consultationImageUrl ?? '')) {
     errors.consultationImageUrl =
-      'Consultation image must be an https:// URL or a /images/... path (max 500 chars).';
+      'Consultation image must be uploaded to Firestore or a valid https:// URL.';
   }
 
   if (sanitizePhoneForWhatsApp(input.whatsappNumber).length < 7) {
@@ -245,19 +263,22 @@ export function validateSiteSettings(
       crossSub1Tag: input.crossSub1Tag.trim(),
       crossSub1Title: input.crossSub1Title.trim(),
       crossSub1Description: input.crossSub1Description.trim(),
+      crossSub1ImageUrl: (input.crossSub1ImageUrl ?? '').trim(),
       crossSub2Tag: input.crossSub2Tag.trim(),
       crossSub2Title: input.crossSub2Title.trim(),
       crossSub2Description: input.crossSub2Description.trim(),
+      crossSub2ImageUrl: (input.crossSub2ImageUrl ?? '').trim(),
       crossSub3Tag: input.crossSub3Tag.trim(),
       crossSub3Title: input.crossSub3Title.trim(),
       crossSub3Description: input.crossSub3Description.trim(),
+      crossSub3ImageUrl: (input.crossSub3ImageUrl ?? '').trim(),
       collectionsHeadline: input.collectionsHeadline.trim(),
       collectionsSubtitle: input.collectionsSubtitle.trim(),
       portfolioHeadline: input.portfolioHeadline.trim(),
       portfolioSubtitle: input.portfolioSubtitle.trim(),
       consultationHeadline: input.consultationHeadline.trim(),
       consultationDescription: input.consultationDescription.trim(),
-      consultationImageUrl: input.consultationImageUrl.trim(),
+      consultationImageUrl: (input.consultationImageUrl ?? '').trim(),
       consultationBadge: input.consultationBadge.trim(),
       aboutHeadline: input.aboutHeadline.trim(),
       aboutDescription: input.aboutDescription.trim(),
@@ -293,8 +314,8 @@ export function validateProject(input: ProjectFormInput): ValidationResult<Proje
   const descErr = checkStringBounds(input.description, 1, 600, 'Description');
   if (descErr) errors.description = descErr;
 
-  if (!isSafeImageUrl(input.imageUrl)) {
-    errors.imageUrl = 'Image must be an https:// URL or a /images/... path (max 500 chars).';
+  if (!isOptionalSafeImageUrl(input.imageUrl)) {
+    errors.imageUrl = 'Image must be uploaded to Firestore or a valid https:// URL.';
   }
 
   const sortOrder = Number(input.sortOrder);
@@ -315,7 +336,7 @@ export function validateProject(input: ProjectFormInput): ValidationResult<Proje
       location: input.location.trim(),
       year,
       description: input.description.trim(),
-      imageUrl: input.imageUrl.trim(),
+      imageUrl: (input.imageUrl ?? '').trim(),
       published: Boolean(input.published),
       sortOrder: Math.round(sortOrder),
     },
@@ -337,8 +358,8 @@ export function validateService(input: ServiceFormInput): ValidationResult<Servi
   const descErr = checkStringBounds(input.description, 1, 500, 'Collection description');
   if (descErr) errors.description = descErr;
 
-  if (!isSafeImageUrl(input.imageUrl)) {
-    errors.imageUrl = 'Image must be an https:// URL or a /images/... path (max 500 chars).';
+  if (!isOptionalSafeImageUrl(input.imageUrl)) {
+    errors.imageUrl = 'Image must be uploaded to Firestore or a valid https:// URL.';
   }
 
   const sortOrder = Number(input.sortOrder);
@@ -358,7 +379,7 @@ export function validateService(input: ServiceFormInput): ValidationResult<Servi
       categoryTag: input.categoryTag.trim(),
       idealSpaces: input.idealSpaces.trim(),
       description: input.description.trim(),
-      imageUrl: input.imageUrl.trim(),
+      imageUrl: (input.imageUrl ?? '').trim(),
       sortOrder: Math.round(sortOrder),
       active: Boolean(input.active),
     },

@@ -17,13 +17,6 @@ interface HeroSectionProps {
   onOpenInquiry: () => void;
 }
 
-const FALLBACK_HERO_SLIDES = [
-  '/images/hero-architectural-floor.jpg',
-  '/images/hero-titanium-flooring.jpg',
-  '/images/concrete-cut-polish.jpg',
-  '/images/epoxy-metallic-flooring.jpg',
-];
-
 export function HeroSection({ settings, onOpenInquiry }: HeroSectionProps) {
   const sectionRef = useRef<HTMLElement>(null);
   const bgWrapperRef = useRef<HTMLDivElement>(null);
@@ -32,13 +25,16 @@ export function HeroSection({ settings, onOpenInquiry }: HeroSectionProps) {
 
   const slides = useMemo(() => {
     if (Array.isArray(settings.heroImageUrls) && settings.heroImageUrls.length > 0) {
-      const valid = settings.heroImageUrls.map((u) => u.trim()).filter(Boolean);
+      const valid = settings.heroImageUrls
+        .map((u) => u.trim())
+        .filter((u) => Boolean(u) && !u.startsWith('/images/'));
       if (valid.length > 0) return valid;
     }
-    if (settings.heroImageUrl?.trim()) {
-      return [settings.heroImageUrl.trim()];
+    const primary = (settings.heroImageUrl ?? '').trim();
+    if (primary && !primary.startsWith('/images/')) {
+      return [primary];
     }
-    return FALLBACK_HERO_SLIDES;
+    return [];
   }, [settings.heroImageUrl, settings.heroImageUrls]);
 
   const [currentSlideIndex, setCurrentSlideIndex] = useState(0);

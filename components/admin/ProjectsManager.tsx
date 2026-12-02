@@ -1,14 +1,14 @@
 'use client';
 
 import { useState } from 'react';
-import { Pencil, Plus, Trash2, X } from 'lucide-react';
+import { Pencil, Plus, Trash2, Upload, X } from 'lucide-react';
 import {
   createProject,
   deleteProject,
   updateProject,
 } from '@/lib/firestore-service';
+import { fileToFirestoreDataUrl } from '@/lib/image-upload';
 import {
-  LOCAL_IMAGE_PRESETS,
   PROJECT_CATEGORIES,
   type Project,
   type ProjectCategory,
@@ -28,7 +28,7 @@ function emptyProjectForm(nextOrder: number): ProjectFormInput {
     location: '',
     year: String(new Date().getFullYear()),
     description: '',
-    imageUrl: '/images/project-residential.jpg',
+    imageUrl: '',
     published: true,
     sortOrder: nextOrder,
   };
@@ -40,6 +40,7 @@ export function ProjectsManager({ projects }: ProjectsManagerProps) {
   const [form, setForm] = useState<ProjectFormInput>(() =>
     emptyProjectForm(projects.length + 1)
   );
+  const [isUploadingImage, setIsUploadingImage] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [feedback, setFeedback] = useState<string | null>(null);
   const [submitError, setSubmitError] = useState<string | null>(null);
@@ -63,7 +64,7 @@ export function ProjectsManager({ projects }: ProjectsManagerProps) {
       location: project.location,
       year: project.year,
       description: project.description,
-      imageUrl: project.imageUrl,
+      imageUrl: project.imageUrl.startsWith('/images/') ? '' : project.imageUrl,
       published: project.published,
       sortOrder: project.sortOrder,
     });
@@ -80,6 +81,32 @@ export function ProjectsManager({ projects }: ProjectsManagerProps) {
     setSubmitError(null);
   };
 
+  const handleImageFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    setIsUploadingImage(true);
+    setSubmitError(null);
+    try {
+      const dataUrl = await fileToFirestoreDataUrl(file, 1100);
+      setForm((prev) => ({ ...prev, imageUrl: dataUrl }));
+      if (errors.imageUrl) {
+        setErrors((prev) => {
+          const next = { ...prev };
+          delete next.imageUrl;
+          return next;
+        });
+      }
+    } catch (err) {
+      setSubmitError(
+        err instanceof Error ? err.message : 'Could not encode image for Firestore.'
+      );
+    } finally {
+      setIsUploadingImage(false);
+      e.target.value = '';
+    }
+  };
+
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
     const validation = validateProject(form);
@@ -94,14 +121,18 @@ export function ProjectsManager({ projects }: ProjectsManagerProps) {
     try {
       if (editingId) {
         await updateProject(editingId, form);
-        setFeedback(`Updated "${form.title.trim()}".`);
+        setFeedback(`Updated "${form.title.trim()}" and its image in Firestore.`);
       } else {
         await createProject(form);
-        setFeedback(`Added "${form.title.trim()}" to gallery.`);
+        setFeedback(`Added "${form.title.trim()}" and its image to Firestore.`);
       }
       closeForm();
-    } catch {
-      setSubmitError('Could not save project to Firestore. Confirm admin permissions.');
+    } catch (err) {
+      setSubmitError(
+        err instanceof Error
+          ? `Could not save project to Firestore: ${err.message}`
+          : 'Could not save project to Firestore.'
+      );
     } finally {
       setIsSubmitting(false);
     }
@@ -113,9 +144,9 @@ export function ProjectsManager({ projects }: ProjectsManagerProps) {
     try {
       await deleteProject(project.id);
       setConfirmDeleteId(null);
-      setFeedback(`Removed "${project.title}" from gallery.`);
+      setFeedback(`Removed "${project.title}" from Firestore.`);
     } catch {
-      setSubmitError('Could not delete project. Confirm admin permissions.');
+      setSubmitError('Could not delete project.');
     } finally {
       setIsSubmitting(false);
     }
@@ -149,10 +180,10 @@ export function ProjectsManager({ projects }: ProjectsManagerProps) {
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <h2 className="font-display text-lg font-semibold text-zinc-950">
-            Gallery Projects ({projects.length})
+            Portfolio Projects ({projects.length})
           </h2>
           <p className="mt-0.5 text-xs text-zinc-500">
-            Add, edit, hide, or remove construction projects shown on the public gallery.
+            Every portfolio project and its uploaded photograph are stored directly in Firestore (`projects` collection) and rendered on the Overview and Portfolio pages.
           </p>
         </div>
 
@@ -185,7 +216,7 @@ export function ProjectsManager({ projects }: ProjectsManagerProps) {
         >
           <div className="flex items-center justify-between border-b border-zinc-200 pb-4">
             <h3 className="font-display text-base font-semibold text-zinc-950">
-              {editingId ? 'Edit Project' : 'New Gallery Project'}
+              {editingId ? 'Edit Portfolio Project' : 'New Portfolio Project'}
             </h3>
             <button
               type="button"
@@ -208,7 +239,7 @@ export function ProjectsManager({ projects }: ProjectsManagerProps) {
                 maxLength={100}
                 value={form.title}
                 onChange={(e) => setForm((p) => ({ ...p, title: e.target.value }))}
-                placeholder="e.g. Oakridge Concrete Villa"
+                placeholder="e.g. Seamless Titanium Villa Living Space"
                 className="w-full px-3.5 py-2 text-sm border border-zinc-300 text-zinc-950 focus:outline-none focus:border-zinc-950"
               />
               {errors.title && <p className="mt-1 text-xs text-red-700">{errors.title}</p>}
@@ -245,7 +276,7 @@ export function ProjectsManager({ projects }: ProjectsManagerProps) {
                 maxLength={100}
                 value={form.location}
                 onChange={(e) => setForm((p) => ({ ...p, location: e.target.value }))}
-                placeholder="e.g. Westlake"
+                placeholder="e.g. Private Residence · Colombo"
                 className="w-full px-3.5 py-2 text-sm border border-zinc-300 text-zinc-950 focus:outline-none focus:border-zinc-950"
               />
               {errors.location && <p className="mt-1 text-xs text-red-700">{errors.location}</p>}
@@ -308,32 +339,59 @@ export function ProjectsManager({ projects }: ProjectsManagerProps) {
             )}
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-12 gap-4 items-start">
-            <div className="md:col-span-8 space-y-2">
-              <label htmlFor="p-imageUrl" className="block text-xs font-medium text-zinc-700">
-                Image URL (https:// or /images/...)
-              </label>
-              <input
-                id="p-imageUrl"
-                type="text"
-                maxLength={500}
-                value={form.imageUrl}
-                onChange={(e) => setForm((p) => ({ ...p, imageUrl: e.target.value }))}
-                className="w-full px-3.5 py-2 text-sm border border-zinc-300 text-zinc-950 focus:outline-none focus:border-zinc-950"
-              />
-              {errors.imageUrl && <p className="text-xs text-red-700">{errors.imageUrl}</p>}
-              <div className="flex flex-wrap gap-1.5 pt-1">
-                {LOCAL_IMAGE_PRESETS.map((preset) => (
-                  <button
-                    key={preset.url}
-                    type="button"
-                    onClick={() => setForm((p) => ({ ...p, imageUrl: preset.url }))}
-                    className="px-2.5 py-1 text-xs border border-zinc-200 text-zinc-700 hover:bg-zinc-100 cursor-pointer"
-                  >
-                    {preset.label}
-                  </button>
-                ))}
+          <div className="grid grid-cols-1 md:grid-cols-12 gap-4 items-start border border-zinc-200 p-4 bg-zinc-50/50">
+            <div className="md:col-span-8 space-y-3">
+              <div>
+                <span className="block text-xs font-semibold text-zinc-800">
+                  Project Photograph (Stored in Firestore)
+                </span>
+                <p className="text-xs text-zinc-500 mt-0.5">
+                  Upload a project photo from your computer to save directly in this Firestore document, or enter an `https://` URL.
+                </p>
               </div>
+
+              <div className="flex flex-wrap items-center gap-2">
+                <label className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold bg-emerald-800 text-white hover:bg-emerald-700 cursor-pointer">
+                  <Upload className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span>{isUploadingImage ? 'Encoding...' : 'Upload Project Photo to Firestore'}</span>
+                  <input
+                    type="file"
+                    accept="image/*"
+                    disabled={isUploadingImage}
+                    onChange={handleImageFileChange}
+                    className="sr-only"
+                  />
+                </label>
+
+                {form.imageUrl && (
+                  <button
+                    type="button"
+                    onClick={() => setForm((p) => ({ ...p, imageUrl: '' }))}
+                    className="px-3 py-2 text-xs font-medium border border-zinc-300 text-red-700 hover:bg-red-50 cursor-pointer"
+                  >
+                    Remove Image
+                  </button>
+                )}
+              </div>
+
+              <div>
+                <label htmlFor="p-imageUrl" className="block text-[11px] font-medium text-zinc-600 mb-1">
+                  Or External https:// Image URL
+                </label>
+                <input
+                  id="p-imageUrl"
+                  type="text"
+                  value={form.imageUrl.startsWith('data:image/') ? '' : form.imageUrl}
+                  onChange={(e) => setForm((p) => ({ ...p, imageUrl: e.target.value }))}
+                  placeholder={
+                    form.imageUrl.startsWith('data:image/')
+                      ? 'Uploaded image encoded for Firestore'
+                      : 'https://...'
+                  }
+                  className="w-full px-3.5 py-2 text-sm bg-white border border-zinc-300 text-zinc-950 focus:outline-none focus:border-zinc-950"
+                />
+              </div>
+              {errors.imageUrl && <p className="text-xs text-red-700">{errors.imageUrl}</p>}
             </div>
 
             <div className="md:col-span-4">
@@ -341,7 +399,7 @@ export function ProjectsManager({ projects }: ProjectsManagerProps) {
                 <SafeImage
                   src={form.imageUrl}
                   alt="Project photo preview"
-                  fallbackTitle="Photo preview"
+                  fallbackTitle="No image in Firestore"
                   className="w-full h-full object-cover"
                 />
               </div>
@@ -357,17 +415,17 @@ export function ProjectsManager({ projects }: ProjectsManagerProps) {
               className="w-4 h-4 accent-zinc-950"
             />
             <label htmlFor="p-published" className="text-sm text-zinc-800">
-              Visible on public website gallery
+              Visible on public website portfolio
             </label>
           </div>
 
           <div className="flex items-center gap-3 pt-2">
             <button
               type="submit"
-              disabled={isSubmitting}
+              disabled={isSubmitting || isUploadingImage}
               className="px-4 py-2 text-sm font-medium bg-zinc-950 text-white hover:bg-zinc-800 disabled:opacity-50 cursor-pointer"
             >
-              {isSubmitting ? 'Saving...' : editingId ? 'Save Changes' : 'Add to Gallery'}
+              {isSubmitting ? 'Saving...' : editingId ? 'Save to Firestore' : 'Add to Firestore'}
             </button>
             <button
               type="button"
@@ -398,7 +456,7 @@ export function ProjectsManager({ projects }: ProjectsManagerProps) {
                   <SafeImage
                     src={project.imageUrl}
                     alt={project.title}
-                    fallbackTitle={project.title}
+                    fallbackTitle="No image"
                     className="w-full h-full object-cover"
                   />
                 </div>
@@ -408,7 +466,8 @@ export function ProjectsManager({ projects }: ProjectsManagerProps) {
                   </h3>
                   <p className="mt-0.5 text-xs text-zinc-500 tabular-nums">
                     {project.category} · {project.location} · {project.year} ·{' '}
-                    {project.published ? 'Published' : 'Hidden'}
+                    {project.published ? 'Published' : 'Hidden'} ·{' '}
+                    {project.imageUrl ? 'Image Saved in Firestore' : 'No Image Uploaded Yet'}
                   </p>
                   <p className="mt-1 text-xs text-zinc-600 line-clamp-2">
                     {project.description}
@@ -431,7 +490,7 @@ export function ProjectsManager({ projects }: ProjectsManagerProps) {
                   className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium border border-zinc-200 text-zinc-800 hover:bg-zinc-50 cursor-pointer"
                 >
                   <Pencil className="w-3.5 h-3.5" aria-hidden="true" />
-                  <span>Edit</span>
+                  <span>Edit / Upload Image</span>
                 </button>
 
                 {confirmDeleteId === project.id ? (

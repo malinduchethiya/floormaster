@@ -13,24 +13,6 @@ export type ProjectCategory = (typeof PROJECT_CATEGORIES)[number];
 
 export const ADMIN_EMAIL = 'merlinfiverr0@gmail.com';
 
-export interface ImagePreset {
-  label: string;
-  url: string;
-}
-
-export const LOCAL_IMAGE_PRESETS: ImagePreset[] = [
-  { label: 'Architectural Honed Concrete & Titanium (Hero)', url: '/images/hero-architectural-floor.jpg' },
-  { label: 'Titanium Flooring Villa', url: '/images/hero-titanium-flooring.jpg' },
-  { label: 'Concrete Cut & Polish Gallery', url: '/images/concrete-cut-polish.jpg' },
-  { label: 'Metallic Epoxy Showroom', url: '/images/epoxy-metallic-flooring.jpg' },
-  { label: 'Engineered Wooden Flooring', url: '/images/wooden-flooring.jpg' },
-  { label: 'Waterproofing & Stone Sealing', url: '/images/waterproofing-sealing.jpg' },
-  { label: 'Hospitality Carpeting Works', url: '/images/carpeting-works.jpg' },
-  { label: 'Modern Residence', url: '/images/hero-construction.jpg' },
-  { label: 'Commercial Concrete & Steel', url: '/images/project-commercial.jpg' },
-  { label: 'Minimal Interior Renovation', url: '/images/project-renovation.jpg' },
-];
-
 export interface SiteSettings {
   businessName: string;
   ownerName: string;
@@ -42,12 +24,15 @@ export interface SiteSettings {
   crossSub1Tag: string;
   crossSub1Title: string;
   crossSub1Description: string;
+  crossSub1ImageUrl: string;
   crossSub2Tag: string;
   crossSub2Title: string;
   crossSub2Description: string;
+  crossSub2ImageUrl: string;
   crossSub3Tag: string;
   crossSub3Title: string;
   crossSub3Description: string;
+  crossSub3ImageUrl: string;
   collectionsHeadline: string;
   collectionsSubtitle: string;
   portfolioHeadline: string;

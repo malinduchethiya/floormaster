@@ -1,9 +1,10 @@
 'use client';
 
 import { useState } from 'react';
-import { ArrowDown, ArrowUp, Check, Plus, Save, Trash2 } from 'lucide-react';
+import { ArrowDown, ArrowUp, Check, Plus, Save, Trash2, Upload } from 'lucide-react';
 import { saveSiteSettings } from '@/lib/firestore-service';
-import { LOCAL_IMAGE_PRESETS, type SiteSettings } from '@/lib/types';
+import { fileToFirestoreDataUrl } from '@/lib/image-upload';
+import type { SiteSettings } from '@/lib/types';
 import { isSafeImageUrl, validateSiteSettings } from '@/lib/validation';
 import { SafeImage } from '@/components/SafeImage';
 
@@ -24,16 +25,19 @@ export function SiteSettingsForm({
 }: SiteSettingsFormProps) {
   const normalizedInitialSlides =
     Array.isArray(initialSettings.heroImageUrls) && initialSettings.heroImageUrls.length > 0
-      ? initialSettings.heroImageUrls
-      : [initialSettings.heroImageUrl || '/images/hero-architectural-floor.jpg'];
+      ? initialSettings.heroImageUrls.filter((u) => Boolean(u) && !u.startsWith('/images/'))
+      : initialSettings.heroImageUrl && !initialSettings.heroImageUrl.startsWith('/images/')
+        ? [initialSettings.heroImageUrl]
+        : [];
 
   const [form, setForm] = useState<SiteSettings>({
     ...initialSettings,
-    heroImageUrl: normalizedInitialSlides[0],
+    heroImageUrl: normalizedInitialSlides[0] ?? '',
     heroImageUrls: normalizedInitialSlides,
   });
   const [newSlideUrl, setNewSlideUrl] = useState('');
   const [slideInputError, setSlideInputError] = useState<string | null>(null);
+  const [isProcessingImage, setIsProcessingImage] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
   const [submitError, setSubmitError] = useState<string | null>(null);
@@ -54,12 +58,10 @@ export function SiteSettingsForm({
 
   const syncSlides = (nextSlides: string[]) => {
     const cleanSlides = nextSlides.map((s) => s.trim()).filter(Boolean);
-    const fallbackSlides =
-      cleanSlides.length > 0 ? cleanSlides : ['/images/hero-architectural-floor.jpg'];
     setForm((prev) => ({
       ...prev,
-      heroImageUrls: fallbackSlides,
-      heroImageUrl: fallbackSlides[0],
+      heroImageUrls: cleanSlides,
+      heroImageUrl: cleanSlides[0] ?? '',
     }));
     setSlideInputError(null);
     if (errors.heroImageUrl || errors.heroImageUrls) {
@@ -74,15 +76,96 @@ export function SiteSettingsForm({
     if (submitError) setSubmitError(null);
   };
 
+  const handleUploadHeroFiles = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const files = e.target.files;
+    if (!files || files.length === 0) return;
+
+    setSlideInputError(null);
+    setIsProcessingImage(true);
+    try {
+      const remainingSlots = 10 - form.heroImageUrls.length;
+      if (remainingSlots <= 0) {
+        setSlideInputError('You can save up to 10 images in the hero slideshow.');
+        return;
+      }
+
+      const selectedFiles = Array.from(files).slice(0, remainingSlots);
+      const uploadedDataUrls: string[] = [];
+      for (const file of selectedFiles) {
+        const dataUrl = await fileToFirestoreDataUrl(file, 1000);
+        uploadedDataUrls.push(dataUrl);
+      }
+
+      syncSlides([...form.heroImageUrls, ...uploadedDataUrls]);
+    } catch (err) {
+      setSlideInputError(
+        err instanceof Error ? err.message : 'Could not process image for Firestore.'
+      );
+    } finally {
+      setIsProcessingImage(false);
+      e.target.value = '';
+    }
+  };
+
+  const handleReplaceSlideFile = async (
+    index: number,
+    e: React.ChangeEvent<HTMLInputElement>
+  ) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    setSlideInputError(null);
+    setIsProcessingImage(true);
+    try {
+      const dataUrl = await fileToFirestoreDataUrl(file, 1000);
+      const updated = [...form.heroImageUrls];
+      updated[index] = dataUrl;
+      syncSlides(updated);
+    } catch (err) {
+      setSlideInputError(
+        err instanceof Error ? err.message : 'Could not process replacement image.'
+      );
+    } finally {
+      setIsProcessingImage(false);
+      e.target.value = '';
+    }
+  };
+
+  const handleUploadSingleFieldImage = async (
+    field:
+      | 'crossSub1ImageUrl'
+      | 'crossSub2ImageUrl'
+      | 'crossSub3ImageUrl'
+      | 'consultationImageUrl',
+    e: React.ChangeEvent<HTMLInputElement>
+  ) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    setIsProcessingImage(true);
+    setSubmitError(null);
+    try {
+      const dataUrl = await fileToFirestoreDataUrl(file, 1000);
+      updateField(field, dataUrl);
+    } catch (err) {
+      setSubmitError(
+        err instanceof Error ? err.message : 'Could not process image for Firestore.'
+      );
+    } finally {
+      setIsProcessingImage(false);
+      e.target.value = '';
+    }
+  };
+
   const handleAddSlideUrl = (urlToAdd: string) => {
     const trimmed = urlToAdd.trim();
     if (!trimmed) {
-      setSlideInputError('Enter an image URL (https://...) or local path (/images/...).');
+      setSlideInputError('Upload an image file or enter a valid https:// image URL.');
       return;
     }
     if (!isSafeImageUrl(trimmed)) {
       setSlideInputError(
-        'Image must be a valid https:// URL or /images/... path (max 500 characters).'
+        'Image must be uploaded directly to Firestore or be a valid https:// URL.'
       );
       return;
     }
@@ -90,28 +173,11 @@ export function SiteSettingsForm({
       setSlideInputError('You can add up to 10 images in the hero slideshow.');
       return;
     }
-    if (form.heroImageUrls.includes(trimmed)) {
-      setSlideInputError('This image is already in the hero slideshow.');
-      return;
-    }
     syncSlides([...form.heroImageUrls, trimmed]);
     setNewSlideUrl('');
   };
 
-  const handleUpdateSlideAt = (index: number, nextUrl: string) => {
-    const updated = [...form.heroImageUrls];
-    updated[index] = nextUrl;
-    setForm((prev) => ({
-      ...prev,
-      heroImageUrls: updated,
-      heroImageUrl: updated[0] ?? prev.heroImageUrl,
-    }));
-    if (statusMessage) setStatusMessage(null);
-    if (submitError) setSubmitError(null);
-  };
-
   const handleRemoveSlideAt = (index: number) => {
-    if (form.heroImageUrls.length <= 1) return;
     const updated = form.heroImageUrls.filter((_, idx) => idx !== index);
     syncSlides(updated);
   };
@@ -139,11 +205,11 @@ export function SiteSettingsForm({
     setStatusMessage(null);
     try {
       await saveSiteSettings(form);
-      setStatusMessage('Changes saved to Firestore (siteSettings/main).');
+      setStatusMessage('All changes and images saved to Firestore (siteSettings/main).');
     } catch (err) {
       setSubmitError(
         err instanceof Error
-          ? 'Could not save to Firestore. Check that your admin account email is verified.'
+          ? `Could not save to Firestore: ${err.message}`
           : 'Could not save to Firestore.'
       );
     } finally {
@@ -162,7 +228,7 @@ export function SiteSettingsForm({
                 1. Brand Identity &amp; Hero Section (`#home`)
               </h2>
               <p className="mt-1 text-xs text-zinc-500">
-                Controls the header/footer brand title, full-screen hero text, and background image slideshow on the Overview page.
+                Controls the header/footer brand title, full-screen hero text, and background slideshow images stored directly in Firestore.
               </p>
             </div>
 
@@ -236,92 +302,117 @@ export function SiteSettingsForm({
               </div>
             </div>
 
-            {/* Multi-Image Hero Slideshow Manager */}
+            {/* Multi-Image Hero Slideshow Manager (Stored in Firestore) */}
             <div className="border border-zinc-200 bg-zinc-50/70 p-4 sm:p-5 space-y-4">
-              <div>
-                <h3 className="text-xs font-semibold uppercase tracking-wider text-zinc-900">
-                  Hero Background Slideshow Images ({form.heroImageUrls.length} / 10)
-                </h3>
-                <p className="text-xs text-zinc-500 mt-0.5">
-                  Add, reorder, or remove background images for the full-screen hero section slideshow.
-                </p>
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                  <h3 className="text-xs font-semibold uppercase tracking-wider text-zinc-900">
+                    Hero Background Slideshow Images in Firestore ({form.heroImageUrls.length} / 10)
+                  </h3>
+                  <p className="text-xs text-zinc-500 mt-0.5">
+                    Upload image files directly to save them inside Firestore (`siteSettings/main`). Click &ldquo;Save Changes to Firestore&rdquo; below after adding or reordering slides.
+                  </p>
+                </div>
+
+                <label className="inline-flex items-center justify-center gap-2 px-4 py-2 text-xs font-semibold bg-emerald-800 text-white hover:bg-emerald-700 transition-colors cursor-pointer whitespace-nowrap shrink-0">
+                  <Upload className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span>{isProcessingImage ? 'Encoding...' : 'Upload Image(s) to Slideshow'}</span>
+                  <input
+                    type="file"
+                    accept="image/*"
+                    multiple
+                    disabled={isProcessingImage || form.heroImageUrls.length >= 10}
+                    onChange={handleUploadHeroFiles}
+                    className="sr-only"
+                  />
+                </label>
               </div>
 
-              <div className="space-y-3">
-                {form.heroImageUrls.map((slideUrl, index) => (
-                  <div
-                    key={`${index}-${slideUrl}`}
-                    className="bg-white border border-zinc-200 p-3 grid grid-cols-1 sm:grid-cols-12 gap-3 items-center"
-                  >
-                    <div className="sm:col-span-3 aspect-[16/9] bg-zinc-100 border border-zinc-200 overflow-hidden">
-                      <SafeImage
-                        src={slideUrl}
-                        alt={`Hero slide ${index + 1}`}
-                        fallbackTitle={`Slide ${index + 1}`}
-                        className="w-full h-full object-cover"
-                      />
-                    </div>
+              {form.heroImageUrls.length === 0 ? (
+                <div className="bg-white border border-dashed border-zinc-300 p-6 text-center">
+                  <p className="text-xs text-zinc-600">
+                    No hero slideshow images saved in Firestore yet. Click &ldquo;Upload Image(s) to Slideshow&rdquo; above to add images from your computer and save to Firestore.
+                  </p>
+                </div>
+              ) : (
+                <div className="space-y-3">
+                  {form.heroImageUrls.map((slideUrl, index) => (
+                    <div
+                      key={`${index}-${slideUrl.slice(0, 32)}`}
+                      className="bg-white border border-zinc-200 p-3 grid grid-cols-1 sm:grid-cols-12 gap-3 items-center"
+                    >
+                      <div className="sm:col-span-3 aspect-[16/9] bg-zinc-100 border border-zinc-200 overflow-hidden">
+                        <SafeImage
+                          src={slideUrl}
+                          alt={`Hero slide ${index + 1}`}
+                          fallbackTitle={`Slide ${index + 1}`}
+                          className="w-full h-full object-cover"
+                        />
+                      </div>
 
-                    <div className="sm:col-span-6 space-y-1">
-                      <label
-                        htmlFor={`s-hero-slide-${index}`}
-                        className="block text-[11px] font-medium text-zinc-600"
-                      >
-                        Slide {index + 1} {index === 0 ? '(First Slide)' : ''}
-                      </label>
-                      <input
-                        id={`s-hero-slide-${index}`}
-                        type="text"
-                        maxLength={500}
-                        value={slideUrl}
-                        onChange={(e) => handleUpdateSlideAt(index, e.target.value)}
-                        placeholder="https://... or /images/..."
-                        className="w-full px-3 py-1.5 text-xs border border-zinc-300 text-zinc-950 focus:outline-none focus:border-zinc-950"
-                      />
-                    </div>
+                      <div className="sm:col-span-5 space-y-1.5">
+                        <p className="text-xs font-medium text-zinc-800">
+                          Slide {index + 1} {index === 0 ? '(Primary Hero Slide)' : ''}
+                        </p>
+                        <p className="text-[11px] text-emerald-800 truncate">
+                          {slideUrl.startsWith('data:image/')
+                            ? `Stored in Firestore (${Math.round(slideUrl.length / 1024)} KB encoded image)`
+                            : slideUrl}
+                        </p>
+                        <label className="inline-flex items-center gap-1.5 px-2.5 py-1 text-[11px] font-medium border border-zinc-300 text-zinc-700 hover:bg-zinc-100 cursor-pointer">
+                          <Upload className="w-3 h-3" aria-hidden="true" />
+                          <span>Replace Image File</span>
+                          <input
+                            type="file"
+                            accept="image/*"
+                            disabled={isProcessingImage}
+                            onChange={(e) => handleReplaceSlideFile(index, e)}
+                            className="sr-only"
+                          />
+                        </label>
+                      </div>
 
-                    <div className="sm:col-span-3 flex items-center justify-end gap-1.5">
-                      <button
-                        type="button"
-                        onClick={() => handleMoveSlide(index, -1)}
-                        disabled={index === 0}
-                        aria-label={`Move slide ${index + 1} up`}
-                        className="p-2 border border-zinc-200 text-zinc-700 hover:bg-zinc-100 disabled:opacity-35 transition-colors cursor-pointer"
-                      >
-                        <ArrowUp className="w-3.5 h-3.5" aria-hidden="true" />
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => handleMoveSlide(index, 1)}
-                        disabled={index === form.heroImageUrls.length - 1}
-                        aria-label={`Move slide ${index + 1} down`}
-                        className="p-2 border border-zinc-200 text-zinc-700 hover:bg-zinc-100 disabled:opacity-35 transition-colors cursor-pointer"
-                      >
-                        <ArrowDown className="w-3.5 h-3.5" aria-hidden="true" />
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => handleRemoveSlideAt(index)}
-                        disabled={form.heroImageUrls.length <= 1}
-                        aria-label={`Remove slide ${index + 1}`}
-                        className="p-2 border border-zinc-200 text-red-700 hover:bg-red-50 disabled:opacity-35 transition-colors cursor-pointer"
-                      >
-                        <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
-                      </button>
+                      <div className="sm:col-span-4 flex items-center justify-end gap-1.5">
+                        <button
+                          type="button"
+                          onClick={() => handleMoveSlide(index, -1)}
+                          disabled={index === 0}
+                          aria-label={`Move slide ${index + 1} up`}
+                          className="p-2 border border-zinc-200 text-zinc-700 hover:bg-zinc-100 disabled:opacity-35 transition-colors cursor-pointer"
+                        >
+                          <ArrowUp className="w-3.5 h-3.5" aria-hidden="true" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleMoveSlide(index, 1)}
+                          disabled={index === form.heroImageUrls.length - 1}
+                          aria-label={`Move slide ${index + 1} down`}
+                          className="p-2 border border-zinc-200 text-zinc-700 hover:bg-zinc-100 disabled:opacity-35 transition-colors cursor-pointer"
+                        >
+                          <ArrowDown className="w-3.5 h-3.5" aria-hidden="true" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleRemoveSlideAt(index)}
+                          aria-label={`Remove slide ${index + 1}`}
+                          className="p-2 border border-zinc-200 text-red-700 hover:bg-red-50 transition-colors cursor-pointer"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
+                        </button>
+                      </div>
                     </div>
-                  </div>
-                ))}
-              </div>
+                  ))}
+                </div>
+              )}
 
               <div className="pt-2 space-y-2">
                 <label htmlFor="s-add-hero-slide" className="block text-xs font-medium text-zinc-700">
-                  Add Image URL to Slideshow (https:// or /images/...)
+                  Or Add External Image URL (https://...) to Firestore Slideshow
                 </label>
                 <div className="flex flex-col sm:flex-row gap-2">
                   <input
                     id="s-add-hero-slide"
                     type="text"
-                    maxLength={500}
                     value={newSlideUrl}
                     onChange={(e) => {
                       setNewSlideUrl(e.target.value);
@@ -333,7 +424,7 @@ export function SiteSettingsForm({
                         handleAddSlideUrl(newSlideUrl);
                       }
                     }}
-                    placeholder="https://... or /images/hero-titanium-flooring.jpg"
+                    placeholder="https://..."
                     className="flex-1 px-3.5 py-2 text-sm bg-white border border-zinc-300 text-zinc-950 focus:outline-none focus:border-zinc-950"
                   />
                   <button
@@ -343,7 +434,7 @@ export function SiteSettingsForm({
                     className="inline-flex items-center justify-center gap-1.5 px-4 py-2 text-xs font-medium bg-zinc-950 text-white hover:bg-zinc-800 disabled:opacity-40 transition-colors cursor-pointer whitespace-nowrap"
                   >
                     <Plus className="w-3.5 h-3.5" aria-hidden="true" />
-                    <span>Add Slide</span>
+                    <span>Add URL Slide</span>
                   </button>
                 </div>
                 {slideInputError && (
@@ -355,37 +446,6 @@ export function SiteSettingsForm({
                   </p>
                 )}
               </div>
-
-              <div className="pt-1 space-y-1.5">
-                <span className="block text-[11px] font-medium text-zinc-600">
-                  Quick-Add Studio Presets:
-                </span>
-                <div className="flex flex-wrap gap-1.5">
-                  {LOCAL_IMAGE_PRESETS.map((preset) => {
-                    const alreadyAdded = form.heroImageUrls.includes(preset.url);
-                    return (
-                      <button
-                        key={preset.url}
-                        type="button"
-                        disabled={alreadyAdded || form.heroImageUrls.length >= 10}
-                        onClick={() => handleAddSlideUrl(preset.url)}
-                        className={`inline-flex items-center gap-1 px-2.5 py-1 text-xs border transition-colors ${
-                          alreadyAdded
-                            ? 'border-emerald-300 bg-emerald-50 text-emerald-800 cursor-default'
-                            : 'border-zinc-200 bg-white text-zinc-700 hover:bg-zinc-100 cursor-pointer'
-                        }`}
-                      >
-                        {alreadyAdded ? (
-                          <Check className="w-3 h-3 text-emerald-700" aria-hidden="true" />
-                        ) : (
-                          <Plus className="w-3 h-3 text-zinc-500" aria-hidden="true" />
-                        )}
-                        <span>{preset.label}</span>
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
             </div>
           </div>
 
@@ -395,7 +455,7 @@ export function SiteSettingsForm({
                 2. Three-Subsection Cross Section (`#cross-section`)
               </h2>
               <p className="mt-1 text-xs text-zinc-500">
-                Edit the three white subsections bridging the Hero section and the Collections section (also displayed on the Consultation overview page).
+                Edit text and optional Firestore images for each of the three white subsections bridging the Hero section and the Collections section.
               </p>
             </div>
 
@@ -453,6 +513,43 @@ export function SiteSettingsForm({
                     <p className="mt-1 text-xs text-red-700">{errors.crossSub1Description}</p>
                   )}
                 </div>
+                <div className="pt-1 space-y-2">
+                  <span className="block text-xs font-medium text-zinc-700">
+                    Subsection 01 Image (Firestore)
+                  </span>
+                  {form.crossSub1ImageUrl && (
+                    <div className="aspect-[16/9] bg-zinc-100 border border-zinc-200 overflow-hidden">
+                      <SafeImage
+                        src={form.crossSub1ImageUrl}
+                        alt="Subsection 1 preview"
+                        fallbackTitle="Subsection 1"
+                        className="w-full h-full object-cover"
+                      />
+                    </div>
+                  )}
+                  <div className="flex flex-wrap items-center gap-2">
+                    <label className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium bg-zinc-950 text-white hover:bg-zinc-800 cursor-pointer">
+                      <Upload className="w-3.5 h-3.5" aria-hidden="true" />
+                      <span>Upload Image</span>
+                      <input
+                        type="file"
+                        accept="image/*"
+                        disabled={isProcessingImage}
+                        onChange={(e) => handleUploadSingleFieldImage('crossSub1ImageUrl', e)}
+                        className="sr-only"
+                      />
+                    </label>
+                    {form.crossSub1ImageUrl && (
+                      <button
+                        type="button"
+                        onClick={() => updateField('crossSub1ImageUrl', '')}
+                        className="px-2.5 py-1.5 text-xs border border-zinc-300 text-red-700 hover:bg-red-50 cursor-pointer"
+                      >
+                        Remove
+                      </button>
+                    )}
+                  </div>
+                </div>
               </div>
 
               {/* Subsection 02 */}
@@ -508,6 +605,43 @@ export function SiteSettingsForm({
                     <p className="mt-1 text-xs text-red-700">{errors.crossSub2Description}</p>
                   )}
                 </div>
+                <div className="pt-1 space-y-2">
+                  <span className="block text-xs font-medium text-zinc-700">
+                    Subsection 02 Image (Firestore)
+                  </span>
+                  {form.crossSub2ImageUrl && (
+                    <div className="aspect-[16/9] bg-zinc-100 border border-zinc-200 overflow-hidden">
+                      <SafeImage
+                        src={form.crossSub2ImageUrl}
+                        alt="Subsection 2 preview"
+                        fallbackTitle="Subsection 2"
+                        className="w-full h-full object-cover"
+                      />
+                    </div>
+                  )}
+                  <div className="flex flex-wrap items-center gap-2">
+                    <label className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium bg-zinc-950 text-white hover:bg-zinc-800 cursor-pointer">
+                      <Upload className="w-3.5 h-3.5" aria-hidden="true" />
+                      <span>Upload Image</span>
+                      <input
+                        type="file"
+                        accept="image/*"
+                        disabled={isProcessingImage}
+                        onChange={(e) => handleUploadSingleFieldImage('crossSub2ImageUrl', e)}
+                        className="sr-only"
+                      />
+                    </label>
+                    {form.crossSub2ImageUrl && (
+                      <button
+                        type="button"
+                        onClick={() => updateField('crossSub2ImageUrl', '')}
+                        className="px-2.5 py-1.5 text-xs border border-zinc-300 text-red-700 hover:bg-red-50 cursor-pointer"
+                      >
+                        Remove
+                      </button>
+                    )}
+                  </div>
+                </div>
               </div>
 
               {/* Subsection 03 */}
@@ -562,6 +696,43 @@ export function SiteSettingsForm({
                   {errors.crossSub3Description && (
                     <p className="mt-1 text-xs text-red-700">{errors.crossSub3Description}</p>
                   )}
+                </div>
+                <div className="pt-1 space-y-2">
+                  <span className="block text-xs font-medium text-zinc-700">
+                    Subsection 03 Image (Firestore)
+                  </span>
+                  {form.crossSub3ImageUrl && (
+                    <div className="aspect-[16/9] bg-zinc-100 border border-zinc-200 overflow-hidden">
+                      <SafeImage
+                        src={form.crossSub3ImageUrl}
+                        alt="Subsection 3 preview"
+                        fallbackTitle="Subsection 3"
+                        className="w-full h-full object-cover"
+                      />
+                    </div>
+                  )}
+                  <div className="flex flex-wrap items-center gap-2">
+                    <label className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium bg-zinc-950 text-white hover:bg-zinc-800 cursor-pointer">
+                      <Upload className="w-3.5 h-3.5" aria-hidden="true" />
+                      <span>Upload Image</span>
+                      <input
+                        type="file"
+                        accept="image/*"
+                        disabled={isProcessingImage}
+                        onChange={(e) => handleUploadSingleFieldImage('crossSub3ImageUrl', e)}
+                        className="sr-only"
+                      />
+                    </label>
+                    {form.crossSub3ImageUrl && (
+                      <button
+                        type="button"
+                        onClick={() => updateField('crossSub3ImageUrl', '')}
+                        className="px-2.5 py-1.5 text-xs border border-zinc-300 text-red-700 hover:bg-red-50 cursor-pointer"
+                      >
+                        Remove
+                      </button>
+                    )}
+                  </div>
                 </div>
               </div>
             </div>
@@ -807,7 +978,7 @@ export function SiteSettingsForm({
                 2. Consultation Section &amp; Page Copy (`#consultation` &amp; `/consultation`)
               </h2>
               <p className="mt-1 text-xs text-zinc-500">
-                Controls the consultation headline, description, feature photograph, and badge.
+                Controls the consultation headline, description, feature photograph stored in Firestore, and badge.
               </p>
             </div>
 
@@ -863,41 +1034,80 @@ export function SiteSettingsForm({
                 )}
               </div>
 
-              <div className="sm:col-span-2 grid grid-cols-1 md:grid-cols-12 gap-4 items-start">
-                <div className="md:col-span-8 space-y-2">
-                  <label htmlFor="s-consultationImageUrl" className="block text-xs font-medium text-zinc-700">
-                    Consultation Feature Image URL (https:// or /images/...)
-                  </label>
-                  <input
-                    id="s-consultationImageUrl"
-                    type="text"
-                    maxLength={500}
-                    value={form.consultationImageUrl}
-                    onChange={(e) => updateField('consultationImageUrl', e.target.value)}
-                    className="w-full px-3.5 py-2 text-sm border border-zinc-300 text-zinc-950 focus:outline-none focus:border-zinc-950"
-                  />
+              <div className="sm:col-span-2 grid grid-cols-1 md:grid-cols-12 gap-4 items-start border border-zinc-200 p-4 bg-zinc-50/50">
+                <div className="md:col-span-8 space-y-3">
+                  <div>
+                    <span className="block text-xs font-semibold text-zinc-800">
+                      Consultation Feature Image (Stored in Firestore)
+                    </span>
+                    <p className="text-xs text-zinc-500 mt-0.5">
+                      Upload an image file to store directly in Firestore (`siteSettings/main`) or enter an `https://` URL.
+                    </p>
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-2">
+                    <label className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold bg-emerald-800 text-white hover:bg-emerald-700 cursor-pointer">
+                      <Upload className="w-3.5 h-3.5" aria-hidden="true" />
+                      <span>
+                        {isProcessingImage ? 'Encoding...' : 'Upload Consultation Image to Firestore'}
+                      </span>
+                      <input
+                        type="file"
+                        accept="image/*"
+                        disabled={isProcessingImage}
+                        onChange={(e) =>
+                          handleUploadSingleFieldImage('consultationImageUrl', e)
+                        }
+                        className="sr-only"
+                      />
+                    </label>
+
+                    {form.consultationImageUrl && (
+                      <button
+                        type="button"
+                        onClick={() => updateField('consultationImageUrl', '')}
+                        className="px-3 py-2 text-xs font-medium border border-zinc-300 text-red-700 hover:bg-red-50 cursor-pointer"
+                      >
+                        Remove Image
+                      </button>
+                    )}
+                  </div>
+
+                  <div>
+                    <label
+                      htmlFor="s-consultationImageUrl"
+                      className="block text-[11px] font-medium text-zinc-600 mb-1"
+                    >
+                      Or External https:// Image URL
+                    </label>
+                    <input
+                      id="s-consultationImageUrl"
+                      type="text"
+                      value={
+                        form.consultationImageUrl.startsWith('data:image/')
+                          ? ''
+                          : form.consultationImageUrl
+                      }
+                      onChange={(e) => updateField('consultationImageUrl', e.target.value)}
+                      placeholder={
+                        form.consultationImageUrl.startsWith('data:image/')
+                          ? 'Uploaded image encoded for Firestore'
+                          : 'https://...'
+                      }
+                      className="w-full px-3.5 py-2 text-sm bg-white border border-zinc-300 text-zinc-950 focus:outline-none focus:border-zinc-950"
+                    />
+                  </div>
                   {errors.consultationImageUrl && (
                     <p className="text-xs text-red-700">{errors.consultationImageUrl}</p>
                   )}
-                  <div className="flex flex-wrap gap-1.5 pt-1">
-                    {LOCAL_IMAGE_PRESETS.map((preset) => (
-                      <button
-                        key={preset.url}
-                        type="button"
-                        onClick={() => updateField('consultationImageUrl', preset.url)}
-                        className="px-2.5 py-1 text-xs border border-zinc-200 text-zinc-700 hover:bg-zinc-100 cursor-pointer"
-                      >
-                        {preset.label}
-                      </button>
-                    ))}
-                  </div>
                 </div>
+
                 <div className="md:col-span-4">
                   <div className="aspect-[16/10] bg-zinc-100 border border-zinc-200 overflow-hidden">
                     <SafeImage
                       src={form.consultationImageUrl}
                       alt="Consultation preview"
-                      fallbackTitle="Consultation image"
+                      fallbackTitle="No consultation image in Firestore"
                       className="w-full h-full object-cover"
                     />
                   </div>
@@ -960,7 +1170,7 @@ export function SiteSettingsForm({
       <div>
         <button
           type="submit"
-          disabled={isSaving}
+          disabled={isSaving || isProcessingImage}
           className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-medium bg-zinc-950 text-white hover:bg-zinc-800 disabled:opacity-50 transition-colors cursor-pointer"
         >
           <Save className="w-4 h-4" aria-hidden="true" />

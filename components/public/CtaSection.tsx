@@ -134,7 +134,7 @@ export function CtaSection({ settings, onOpenInquiry }: CtaSectionProps) {
             className="lg:col-span-5 relative aspect-[16/11] w-full rounded-2xl overflow-hidden bg-white will-change-transform"
           >
             <SafeImage
-              src={settings.consultationImageUrl || '/images/epoxy-metallic-flooring.jpg'}
+              src={settings.consultationImageUrl}
               alt={`${settings.businessName} consultation`}
               fallbackTitle={settings.businessName}
               className="absolute inset-0 w-full h-full object-cover rounded-2xl"

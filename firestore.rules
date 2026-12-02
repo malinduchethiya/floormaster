@@ -24,26 +24,25 @@ service cloud.firestore {
       return request.auth != null;
     }
 
-    function isEmailVerified() {
-      return isSignedIn() && request.auth.token.email_verified == true;
-    }
-
-    function isVerifiedAdminEmail() {
-      return isEmailVerified() && request.auth.token.email == 'merlinfiverr0@gmail.com';
+    function isAdminEmail() {
+      return isSignedIn() && request.auth.token.email == 'merlinfiverr0@gmail.com';
     }
 
     function isAdmin() {
-      return isVerifiedAdminEmail() || (
-        isEmailVerified() &&
+      return isAdminEmail() || (
+        isSignedIn() &&
         exists(/databases/$(database)/documents/admins/$(request.auth.uid))
       );
     }
 
     function isSafeUrl(url) {
       return url is string &&
-        url.size() >= 1 &&
-        url.size() <= 500 &&
-        (url.matches('^https://.*') || url.matches('^/images/[a-zA-Z0-9_\\-\\.]+$'));
+        url.size() <= 200000 &&
+        (
+          url.size() == 0 ||
+          url.matches('^https://.*') ||
+          url.matches('^data:image/(jpeg|jpg|png|webp|gif|avif);base64,[a-zA-Z0-9+/=]+$')
+        );
     }
 
     function isOptBoundedString(data, key, minLen, maxLen) {
@@ -64,9 +63,9 @@ service cloud.firestore {
         data.keys().hasOnly([
           'businessName', 'ownerName', 'heroEyebrow', 'heroHeadline', 'heroSubheadline',
           'heroImageUrl', 'heroImageUrls',
-          'crossSub1Tag', 'crossSub1Title', 'crossSub1Description',
-          'crossSub2Tag', 'crossSub2Title', 'crossSub2Description',
-          'crossSub3Tag', 'crossSub3Title', 'crossSub3Description',
+          'crossSub1Tag', 'crossSub1Title', 'crossSub1Description', 'crossSub1ImageUrl',
+          'crossSub2Tag', 'crossSub2Title', 'crossSub2Description', 'crossSub2ImageUrl',
+          'crossSub3Tag', 'crossSub3Title', 'crossSub3Description', 'crossSub3ImageUrl',
           'collectionsHeadline', 'collectionsSubtitle',
           'portfolioHeadline', 'portfolioSubtitle',
           'consultationHeadline', 'consultationDescription', 'consultationImageUrl', 'consultationBadge',
@@ -81,20 +80,24 @@ service cloud.firestore {
         isSafeUrl(data.heroImageUrl) &&
         (!('heroImageUrls' in data) || (
           data.heroImageUrls is list &&
-          data.heroImageUrls.size() > 0 &&
           data.heroImageUrls.size() <= 10 &&
-          data.heroImageUrls[0] is string &&
-          isSafeUrl(data.heroImageUrls[0])
+          (
+            data.heroImageUrls.size() == 0 ||
+            (data.heroImageUrls[0] is string && isSafeUrl(data.heroImageUrls[0]))
+          )
         )) &&
         isOptBoundedString(data, 'crossSub1Tag', 1, 80) &&
         isOptBoundedString(data, 'crossSub1Title', 1, 120) &&
         isOptBoundedString(data, 'crossSub1Description', 1, 320) &&
+        (!('crossSub1ImageUrl' in data) || isSafeUrl(data.crossSub1ImageUrl)) &&
         isOptBoundedString(data, 'crossSub2Tag', 1, 80) &&
         isOptBoundedString(data, 'crossSub2Title', 1, 120) &&
         isOptBoundedString(data, 'crossSub2Description', 1, 320) &&
+        (!('crossSub2ImageUrl' in data) || isSafeUrl(data.crossSub2ImageUrl)) &&
         isOptBoundedString(data, 'crossSub3Tag', 1, 80) &&
         isOptBoundedString(data, 'crossSub3Title', 1, 120) &&
         isOptBoundedString(data, 'crossSub3Description', 1, 320) &&
+        (!('crossSub3ImageUrl' in data) || isSafeUrl(data.crossSub3ImageUrl)) &&
         isOptBoundedString(data, 'collectionsHeadline', 1, 140) &&
         isOptBoundedString(data, 'collectionsSubtitle', 1, 320) &&
         isOptBoundedString(data, 'portfolioHeadline', 1, 140) &&
@@ -212,9 +215,9 @@ service cloud.firestore {
         incoming().diff(existing()).affectedKeys().hasOnly([
           'businessName', 'ownerName', 'heroEyebrow', 'heroHeadline', 'heroSubheadline',
           'heroImageUrl', 'heroImageUrls',
-          'crossSub1Tag', 'crossSub1Title', 'crossSub1Description',
-          'crossSub2Tag', 'crossSub2Title', 'crossSub2Description',
-          'crossSub3Tag', 'crossSub3Title', 'crossSub3Description',
+          'crossSub1Tag', 'crossSub1Title', 'crossSub1Description', 'crossSub1ImageUrl',
+          'crossSub2Tag', 'crossSub2Title', 'crossSub2Description', 'crossSub2ImageUrl',
+          'crossSub3Tag', 'crossSub3Title', 'crossSub3Description', 'crossSub3ImageUrl',
           'collectionsHeadline', 'collectionsSubtitle',
           'portfolioHeadline', 'portfolioSubtitle',
           'consultationHeadline', 'consultationDescription', 'consultationImageUrl', 'consultationBadge',
@@ -228,7 +231,7 @@ service cloud.firestore {
     // Construction gallery projects (/projects/{projectId})
     match /projects/{projectId} {
       allow get: if isValidId(projectId) && (existing().published == true || isAdmin());
-      allow list: if resource.data.published == true || isVerifiedAdminEmail();
+      allow list: if resource.data.published == true || isAdminEmail();
       allow create: if isSignedIn() && isValidId(projectId) &&
         isValidProject(incoming()) &&
         incoming().createdAt == request.time &&
@@ -247,7 +250,7 @@ service cloud.firestore {
     // Construction services (/services/{serviceId})
     match /services/{serviceId} {
       allow get: if isValidId(serviceId) && (existing().active == true || isAdmin());
-      allow list: if resource.data.active == true || isVerifiedAdminEmail();
+      allow list: if resource.data.active == true || isAdminEmail();
       allow create: if isSignedIn() && isValidId(serviceId) &&
         isValidService(incoming()) &&
         incoming().createdAt == request.time &&
@@ -266,7 +269,7 @@ service cloud.firestore {
     // Client testimonials (/testimonials/{testimonialId})
     match /testimonials/{testimonialId} {
       allow get: if isValidId(testimonialId) && (existing().published == true || isAdmin());
-      allow list: if resource.data.published == true || isVerifiedAdminEmail();
+      allow list: if resource.data.published == true || isAdminEmail();
       allow create: if isSignedIn() && isValidId(testimonialId) &&
         isValidTestimonial(incoming()) &&
         incoming().createdAt == request.time &&
@@ -284,7 +287,7 @@ service cloud.firestore {
     // Frequently asked questions (/faqs/{faqId})
     match /faqs/{faqId} {
       allow get: if isValidId(faqId) && (existing().published == true || isAdmin());
-      allow list: if resource.data.published == true || isVerifiedAdminEmail();
+      allow list: if resource.data.published == true || isAdminEmail();
       allow create: if isSignedIn() && isValidId(faqId) &&
         isValidFaq(incoming()) &&
         incoming().createdAt == request.time &&
@@ -302,14 +305,14 @@ service cloud.firestore {
     // Admin allowlist (/admins/{adminId})
     match /admins/{adminId} {
       allow get: if isSignedIn() && isValidId(adminId) && (
-        request.auth.uid == adminId || isVerifiedAdminEmail()
+        request.auth.uid == adminId || isAdminEmail()
       );
-      allow list: if isVerifiedAdminEmail();
+      allow list: if isAdminEmail();
       allow create: if isSignedIn() && isValidId(adminId) &&
         isValidAdminUser(incoming()) &&
-        isVerifiedAdminEmail();
+        isAdminEmail();
       allow update: if false;
-      allow delete: if isSignedIn() && isValidId(adminId) && isVerifiedAdminEmail();
+      allow delete: if isSignedIn() && isValidId(adminId) && isAdminEmail();
     }
   }
 }

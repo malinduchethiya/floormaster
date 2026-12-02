@@ -2,7 +2,6 @@
 
 import { useEffect, useRef, useState } from 'react';
 import {
-  sendEmailVerification,
   signOut,
   type User,
 } from 'firebase/auth';
@@ -104,7 +103,7 @@ export function AdminDashboard({ user }: AdminDashboardProps) {
       () => {
         setProjectsLoaded(true);
         setErrorMsg(
-          'Firestore denied admin list access. Ensure you are signed in with the verified admin account.'
+          'Firestore denied admin list access. Ensure you are signed in with the admin email account.'
         );
       }
     );
@@ -117,7 +116,7 @@ export function AdminDashboard({ user }: AdminDashboardProps) {
       () => {
         setServicesLoaded(true);
         setErrorMsg(
-          'Firestore denied service list access. Ensure you are signed in with the verified admin account.'
+          'Firestore denied service list access. Ensure you are signed in with the admin email account.'
         );
       }
     );
@@ -128,7 +127,7 @@ export function AdminDashboard({ user }: AdminDashboardProps) {
       },
       () => {
         setErrorMsg(
-          'Firestore denied client review list access. Ensure you are signed in with the verified admin account.'
+          'Firestore denied client review list access. Ensure you are signed in with the admin email account.'
         );
       }
     );
@@ -139,7 +138,7 @@ export function AdminDashboard({ user }: AdminDashboardProps) {
       },
       () => {
         setErrorMsg(
-          'Firestore denied FAQ list access. Ensure you are signed in with the verified admin account.'
+          'Firestore denied FAQ list access. Ensure you are signed in with the admin email account.'
         );
       }
     );
@@ -164,17 +163,16 @@ export function AdminDashboard({ user }: AdminDashboardProps) {
       );
     } catch {
       setErrorMsg(
-        'Could not sync starter content to Firestore. Verify that your admin account email is verified.'
+        'Could not sync starter content to Firestore. Check your admin account permissions.'
       );
     } finally {
       setIsSeeding(false);
     }
   };
 
-  // Automatically initialize Firestore if completely empty when verified admin opens dashboard
+  // Automatically initialize Firestore if completely empty when admin opens dashboard
   useEffect(() => {
     if (
-      user.emailVerified &&
       settingsLoaded &&
       projectsLoaded &&
       servicesLoaded &&
@@ -187,7 +185,6 @@ export function AdminDashboard({ user }: AdminDashboardProps) {
       void handleSeed();
     }
   }, [
-    user.emailVerified,
     settingsLoaded,
     projectsLoaded,
     servicesLoaded,
@@ -195,16 +192,6 @@ export function AdminDashboard({ user }: AdminDashboardProps) {
     projects.length,
     services.length,
   ]);
-
-  const handleSendVerification = async () => {
-    setErrorMsg(null);
-    try {
-      await sendEmailVerification(user);
-      setNotice('Verification email sent. Check your inbox, verify, then sign back in.');
-    } catch {
-      setErrorMsg('Could not send verification email right now. Please try again shortly.');
-    }
-  };
 
   return (
     <div className="min-h-screen bg-[#f8f7f4] text-[#111310]">
@@ -294,21 +281,6 @@ export function AdminDashboard({ user }: AdminDashboardProps) {
             })}
           </div>
         </div>
-
-        {!user.emailVerified && (
-          <div className="bg-amber-50 border border-amber-200 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <p className="text-xs text-amber-900">
-              Your email address is not verified yet. Firestore security rules require a verified admin email to save changes.
-            </p>
-            <button
-              type="button"
-              onClick={handleSendVerification}
-              className="px-3 py-1.5 text-xs font-medium bg-amber-900 text-white hover:bg-amber-800 whitespace-nowrap shrink-0 cursor-pointer"
-            >
-              Send Verification Email
-            </button>
-          </div>
-        )}
 
         {notice && (
           <p role="status" className="text-xs font-medium text-emerald-800 bg-emerald-50 border border-emerald-200 px-3.5 py-2.5">
