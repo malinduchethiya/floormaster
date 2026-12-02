@@ -24,7 +24,7 @@ export const DEFAULT_SITE_SETTINGS: SiteSettings = {
   crossSub3Description:
     'Direct site evaluation anywhere in Sri Lanka with physical finish sample boards, laser measurement, and transparent square-foot proposals.',
   crossSub3ImageUrl: '',
-  collectionsHeadline: 'Seven architectural flooring disciplines.',
+  collectionsHeadline: 'Architectural flooring disciplines.',
   collectionsSubtitle:
     'Select any of our specialized flooring systems below to review material applications and request a custom consultation.',
   portfolioHeadline: 'Curated installations across Sri Lanka.',

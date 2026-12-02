@@ -109,7 +109,7 @@ function mapSiteSettings(data: Record<string, unknown>): SiteSettings {
     collectionsHeadline: strOrDefault(
       data.collectionsHeadline,
       DEFAULT_SITE_SETTINGS.collectionsHeadline
-    ),
+    ).replace(/^seven\s+architectural/i, 'Architectural'),
     collectionsSubtitle: strOrDefault(
       data.collectionsSubtitle,
       DEFAULT_SITE_SETTINGS.collectionsSubtitle

@@ -157,7 +157,9 @@ export function ServicesSection({
             id="services-heading"
             className="bc-display text-[clamp(2.5rem,4.5vw,4.25rem)] text-[#0F2C59] font-normal text-balance"
           >
-            {settings?.collectionsHeadline || 'Seven architectural flooring disciplines.'}
+            {(settings?.collectionsHeadline || 'Architectural flooring disciplines.')
+              .replace(/^seven\s+/i, '')
+              .replace(/^([a-z])/, (_, c: string) => c.toUpperCase())}
           </h2>
         </div>
 
