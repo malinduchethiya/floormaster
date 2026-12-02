@@ -195,6 +195,23 @@ service cloud.firestore {
         data.createdAt == request.time;
     }
 
+    function isValidSiteImage(data) {
+      return data.keys().hasAll([
+          'section', 'slotKey', 'label', 'imageUrl', 'sortOrder', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'section', 'slotKey', 'label', 'imageUrl', 'sortOrder', 'createdAt', 'updatedAt'
+        ]) &&
+        data.section is string && data.section.size() >= 1 && data.section.size() <= 40 &&
+        data.section in ['hero', 'cross_section', 'collections', 'portfolio', 'consultation'] &&
+        data.slotKey is string && data.slotKey.size() >= 1 && data.slotKey.size() <= 120 &&
+        data.label is string && data.label.size() >= 1 && data.label.size() <= 140 &&
+        isSafeUrl(data.imageUrl) &&
+        data.sortOrder is number && data.sortOrder >= 0 && data.sortOrder <= 10000 &&
+        data.createdAt is timestamp &&
+        data.updatedAt == request.time;
+    }
+
     // --- Collection Rules ---
 
     // Site settings singleton (/siteSettings/main)
@@ -221,6 +238,26 @@ service cloud.firestore {
         ) &&
         isAdmin();
       allow delete: if false;
+    }
+
+    // Dedicated Firestore site images collection (/siteImages/{imageId})
+    match /siteImages/{imageId} {
+      allow get: if isValidId(imageId) && (existing().sortOrder >= 0 || isAdmin());
+      allow list: if resource.data.sortOrder >= 0 || isAdminEmail();
+      allow create: if isSignedIn() && isValidId(imageId) &&
+        isValidSiteImage(incoming()) &&
+        incoming().createdAt == request.time &&
+        isAdmin();
+      allow update: if isSignedIn() && isValidId(imageId) &&
+        isValidSiteImage(incoming()) &&
+        (incoming().createdAt == existing().createdAt || incoming().createdAt == request.time) && (
+          isAdmin() ||
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'section', 'slotKey', 'label', 'imageUrl', 'sortOrder', 'createdAt', 'updatedAt'
+          ])
+        ) &&
+        isAdmin();
+      allow delete: if isSignedIn() && isValidId(imageId) && isAdmin();
     }
 
     // Construction gallery projects (/projects/{projectId})

@@ -14,20 +14,30 @@ import {
   subscribeAdminProjects,
   subscribeAdminServices,
   subscribeAdminTestimonials,
+  subscribeSiteImages,
   subscribeSiteSettings,
 } from '@/lib/firestore-service';
-import type { FaqItem, Project, ServiceItem, SiteSettings, Testimonial } from '@/lib/types';
+import type {
+  FaqItem,
+  Project,
+  ServiceItem,
+  SiteImageItem,
+  SiteSettings,
+  Testimonial,
+} from '@/lib/types';
 import { SiteSettingsForm } from './SiteSettingsForm';
 import { ProjectsManager } from './ProjectsManager';
 import { ServicesManager } from './ServicesManager';
 import { TestimonialsManager } from './TestimonialsManager';
 import { FaqsManager } from './FaqsManager';
+import { SiteImagesManager } from './SiteImagesManager';
 
 interface AdminDashboardProps {
   user: User;
 }
 
 type AdminTab =
+  | 'images'
   | 'overview'
   | 'collections'
   | 'portfolio'
@@ -36,41 +46,48 @@ type AdminTab =
 
 const ADMIN_TABS: Array<{ id: AdminTab; label: string; description: string }> = [
   {
+    id: 'images',
+    label: '1. Images Collection (siteImages)',
+    description: 'Dedicated Firestore collection to upload and manage images for all sections.',
+  },
+  {
     id: 'overview',
-    label: '1. Overview & Cross Section',
+    label: '2. Overview & Cross Section',
     description: 'Edit Hero headline, slideshow images, and the 3-subsection Cross Section.',
   },
   {
     id: 'collections',
-    label: '2. Collections (Services)',
+    label: '3. Collections (Services)',
     description: 'Edit the Collections heading and manage all Flooring & Construction systems.',
   },
   {
     id: 'portfolio',
-    label: '3. Portfolio (Projects)',
+    label: '4. Portfolio (Projects)',
     description: 'Edit the Portfolio heading and manage all curated project installations.',
   },
   {
     id: 'consultation',
-    label: '4. Consultation & Contact',
+    label: '5. Consultation & Contact',
     description: 'Edit WhatsApp/phone links, consultation section copy, and studio details.',
   },
   {
     id: 'reviews_faqs',
-    label: '5. Reviews & FAQs',
+    label: '6. Reviews & FAQs',
     description: 'Manage client testimonials and frequently asked questions in Firestore.',
   },
 ];
 
 export function AdminDashboard({ user }: AdminDashboardProps) {
-  const [activeTab, setActiveTab] = useState<AdminTab>('overview');
+  const [activeTab, setActiveTab] = useState<AdminTab>('images');
   const [settings, setSettings] = useState<SiteSettings>(DEFAULT_SITE_SETTINGS);
   const [hasStoredSettings, setHasStoredSettings] = useState(false);
   const [settingsLoaded, setSettingsLoaded] = useState(false);
   const [projectsLoaded, setProjectsLoaded] = useState(false);
   const [servicesLoaded, setServicesLoaded] = useState(false);
+  const [imagesLoaded, setImagesLoaded] = useState(false);
   const [projects, setProjects] = useState<Project[]>([]);
   const [services, setServices] = useState<ServiceItem[]>([]);
+  const [siteImages, setSiteImages] = useState<SiteImageItem[]>([]);
   const [testimonials, setTestimonials] = useState<Testimonial[]>([]);
   const [faqs, setFaqs] = useState<FaqItem[]>([]);
   const [isSeeding, setIsSeeding] = useState(false);
@@ -121,6 +138,16 @@ export function AdminDashboard({ user }: AdminDashboardProps) {
       }
     );
 
+    const unsubSiteImages = subscribeSiteImages(
+      (liveImages) => {
+        setImagesLoaded(true);
+        setSiteImages(liveImages);
+      },
+      () => {
+        setImagesLoaded(true);
+      }
+    );
+
     const unsubTestimonials = subscribeAdminTestimonials(
       (liveTestimonials) => {
         setTestimonials(liveTestimonials);
@@ -147,6 +174,7 @@ export function AdminDashboard({ user }: AdminDashboardProps) {
       unsubSettings();
       unsubProjects();
       unsubServices();
+      unsubSiteImages();
       unsubTestimonials();
       unsubFaqs();
     };
@@ -159,7 +187,7 @@ export function AdminDashboard({ user }: AdminDashboardProps) {
     try {
       await seedDefaultSiteContent();
       setNotice(
-        'All Overview, Cross Section, Collections, Portfolio, and Consultation content synced to Firestore.'
+        'Created and synced all Firestore collections: siteImages, siteSettings, services, projects, testimonials, and faqs.'
       );
     } catch {
       setErrorMsg(
@@ -170,15 +198,14 @@ export function AdminDashboard({ user }: AdminDashboardProps) {
     }
   };
 
-  // Automatically initialize Firestore if completely empty when admin opens dashboard
+  // Automatically initialize Firestore (including siteImages collection) if missing
   useEffect(() => {
     if (
       settingsLoaded &&
       projectsLoaded &&
       servicesLoaded &&
-      !hasStoredSettings &&
-      projects.length === 0 &&
-      services.length === 0 &&
+      imagesLoaded &&
+      (!hasStoredSettings || siteImages.length === 0) &&
       !autoSeededRef.current
     ) {
       autoSeededRef.current = true;
@@ -188,9 +215,9 @@ export function AdminDashboard({ user }: AdminDashboardProps) {
     settingsLoaded,
     projectsLoaded,
     servicesLoaded,
+    imagesLoaded,
     hasStoredSettings,
-    projects.length,
-    services.length,
+    siteImages.length,
   ]);
 
   return (
@@ -214,7 +241,7 @@ export function AdminDashboard({ user }: AdminDashboardProps) {
               className="inline-flex items-center gap-1.5 px-3.5 py-1.5 border border-[#111310]/20 text-xs font-medium text-[#111310] hover:bg-[#f8f7f4] disabled:opacity-50 transition-colors whitespace-nowrap cursor-pointer"
             >
               <Database className="w-3.5 h-3.5" aria-hidden="true" />
-              <span>{isSeeding ? 'Syncing...' : 'Sync Starter Content to Firestore'}</span>
+              <span>{isSeeding ? 'Syncing...' : 'Initialize All Firestore Collections'}</span>
             </button>
 
             <button
@@ -238,10 +265,10 @@ export function AdminDashboard({ user }: AdminDashboardProps) {
                 Page &amp; Section Content Manager
               </h1>
               <p className="mt-1 text-xs text-[#52564e]">
-                Signed in as {user.email} · Firestore Status:{' '}
+                Signed in as {user.email} · Firestore Collections:{' '}
                 <span className="font-medium text-emerald-800">
-                  {hasStoredSettings ? 'Settings Synced' : 'Pending Sync'} ·{' '}
-                  {services.length} Collections · {projects.length} Portfolio Projects
+                  siteImages ({siteImages.length}) · siteSettings ({hasStoredSettings ? '1' : '0'}) ·{' '}
+                  services ({services.length}) · projects ({projects.length})
                 </span>
               </p>
             </div>
@@ -251,7 +278,7 @@ export function AdminDashboard({ user }: AdminDashboardProps) {
           <div
             role="tablist"
             aria-label="Site Pages and Sections"
-            className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2 pt-2"
+            className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-2 pt-2"
           >
             {ADMIN_TABS.map((tab) => {
               const isActive = activeTab === tab.id;
@@ -294,7 +321,17 @@ export function AdminDashboard({ user }: AdminDashboardProps) {
           </p>
         )}
 
-        {/* TAB 1: OVERVIEW & CROSS SECTION */}
+        {/* TAB 1: DEDICATED FIRESTORE IMAGES COLLECTION (siteImages) */}
+        {activeTab === 'images' && (
+          <SiteImagesManager
+            settings={settings}
+            services={services}
+            projects={projects}
+            siteImages={siteImages}
+          />
+        )}
+
+        {/* TAB 2: OVERVIEW & CROSS SECTION */}
         {activeTab === 'overview' && (
           <SiteSettingsForm
             key={`overview-${hasStoredSettings ? 'live' : 'default'}-${settings.heroHeadline}`}
@@ -303,7 +340,7 @@ export function AdminDashboard({ user }: AdminDashboardProps) {
           />
         )}
 
-        {/* TAB 2: COLLECTIONS PAGE & SERVICES */}
+        {/* TAB 3: COLLECTIONS PAGE & SERVICES */}
         {activeTab === 'collections' && (
           <div className="space-y-8">
             <SiteSettingsForm
@@ -315,7 +352,7 @@ export function AdminDashboard({ user }: AdminDashboardProps) {
           </div>
         )}
 
-        {/* TAB 3: PORTFOLIO PAGE & PROJECTS */}
+        {/* TAB 4: PORTFOLIO PAGE & PROJECTS */}
         {activeTab === 'portfolio' && (
           <div className="space-y-8">
             <SiteSettingsForm
@@ -327,7 +364,7 @@ export function AdminDashboard({ user }: AdminDashboardProps) {
           </div>
         )}
 
-        {/* TAB 4: CONSULTATION SECTION, PAGE & CONTACT LINKS */}
+        {/* TAB 5: CONSULTATION SECTION, PAGE & CONTACT LINKS */}
         {activeTab === 'consultation' && (
           <SiteSettingsForm
             key={`consultation-${hasStoredSettings ? 'live' : 'default'}-${settings.phoneNumber}-${settings.whatsappNumber}`}
@@ -336,7 +373,7 @@ export function AdminDashboard({ user }: AdminDashboardProps) {
           />
         )}
 
-        {/* TAB 5: REVIEWS & FAQS */}
+        {/* TAB 6: REVIEWS & FAQS */}
         {activeTab === 'reviews_faqs' && (
           <div className="space-y-10">
             <TestimonialsManager testimonials={testimonials} />

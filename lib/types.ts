@@ -159,3 +159,20 @@ export interface EstimateResult {
   maxMonths: number;
   phases: EstimatePhase[];
 }
+
+export type SiteImageSection =
+  | 'hero'
+  | 'cross_section'
+  | 'collections'
+  | 'portfolio'
+  | 'consultation';
+
+export interface SiteImageItem {
+  id: string;
+  section: SiteImageSection;
+  slotKey: string;
+  label: string;
+  imageUrl: string;
+  sortOrder: number;
+}
+

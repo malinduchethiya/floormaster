@@ -517,12 +517,76 @@
         }
       },
       "required": ["email", "role", "createdAt"]
+    },
+    "SiteImage": {
+      "title": "SiteImage",
+      "description": "Dedicated Firestore document storing an image for a specific section or item of the website.",
+      "type": "object",
+      "properties": {
+        "section": {
+          "type": "string",
+          "enum": [
+            "hero",
+            "cross_section",
+            "collections",
+            "portfolio",
+            "consultation"
+          ],
+          "maxLength": 40,
+          "description": "Website section where this image is displayed."
+        },
+        "slotKey": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Unique slot identifier (e.g. hero-slide-1, cross-sub-1, service-titanium-flooring, consultation-feature)."
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 140,
+          "description": "Human-readable title of the image slot."
+        },
+        "imageUrl": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 200000,
+          "description": "Image stored in Firestore as base64 Data URL or https URL."
+        },
+        "sortOrder": {
+          "type": "number",
+          "description": "Display ordering index."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when last updated."
+        }
+      },
+      "required": [
+        "section",
+        "slotKey",
+        "label",
+        "imageUrl",
+        "sortOrder",
+        "createdAt",
+        "updatedAt"
+      ]
     }
   },
   "firestore": {
     "/siteSettings/{settingId}": {
       "schema": { "$ref": "#/entities/SiteSettings" },
       "description": "Singleton site and contact settings document stored at /siteSettings/main."
+    },
+    "/siteImages/{imageId}": {
+      "schema": { "$ref": "#/entities/SiteImage" },
+      "description": "Dedicated Firestore collection storing all website section and item images."
     },
     "/projects/{projectId}": {
       "schema": { "$ref": "#/entities/Project" },

@@ -19,6 +19,7 @@ import {
   DEFAULT_FAQS,
   DEFAULT_PROJECTS,
   DEFAULT_SERVICES,
+  DEFAULT_SITE_IMAGES,
   DEFAULT_SITE_SETTINGS,
   DEFAULT_TESTIMONIALS,
 } from './defaults';
@@ -30,6 +31,8 @@ import type {
   ProjectFormInput,
   ServiceFormInput,
   ServiceItem,
+  SiteImageItem,
+  SiteImageSection,
   SiteSettings,
   SiteSettingsFormInput,
   Testimonial,
@@ -45,6 +48,7 @@ import {
 } from './validation';
 
 const SITE_SETTINGS_PATH = 'siteSettings/main';
+const SITE_IMAGES_COLLECTION = 'siteImages';
 const PROJECTS_COLLECTION = 'projects';
 const SERVICES_COLLECTION = 'services';
 const TESTIMONIALS_COLLECTION = 'testimonials';
@@ -418,6 +422,56 @@ export function subscribeAdminFaqs(
   );
 }
 
+export function subscribeSiteImages(
+  onData: (images: SiteImageItem[]) => void,
+  onError?: (err: Error) => void
+): Unsubscribe {
+  const q = query(collection(db, SITE_IMAGES_COLLECTION), where('sortOrder', '>=', 0));
+  return onSnapshot(
+    q,
+    (snapshot) => {
+      const items: SiteImageItem[] = snapshot.docs.map((d) => {
+        const data = d.data();
+        return {
+          id: d.id,
+          section: (data.section as SiteImageSection) ?? 'hero',
+          slotKey: String(data.slotKey ?? d.id),
+          label: String(data.label ?? d.id),
+          imageUrl: cleanFirestoreImage(data.imageUrl),
+          sortOrder: typeof data.sortOrder === 'number' ? data.sortOrder : 0,
+        };
+      });
+      onData(sortByOrder(items));
+    },
+    (error) => {
+      try {
+        handleFirestoreError(error, OperationType.LIST, SITE_IMAGES_COLLECTION);
+      } catch (wrapped) {
+        if (onError && wrapped instanceof Error) {
+          onError(wrapped);
+        }
+      }
+    }
+  );
+}
+
+export async function saveSiteImageSlot(input: SiteImageItem): Promise<void> {
+  const path = `${SITE_IMAGES_COLLECTION}/${input.id}`;
+  try {
+    await setDoc(doc(db, SITE_IMAGES_COLLECTION, input.id), {
+      section: input.section,
+      slotKey: input.slotKey,
+      label: input.label,
+      imageUrl: cleanFirestoreImage(input.imageUrl),
+      sortOrder: input.sortOrder,
+      createdAt: serverTimestamp(),
+      updatedAt: serverTimestamp(),
+    });
+  } catch (error) {
+    handleFirestoreError(error, OperationType.WRITE, path);
+  }
+}
+
 export async function saveSiteSettings(input: SiteSettingsFormInput): Promise<void> {
   const result = validateSiteSettings(input);
   if (!result.ok || !result.sanitized) {
@@ -425,10 +479,74 @@ export async function saveSiteSettings(input: SiteSettingsFormInput): Promise<vo
   }
 
   try {
-    await setDoc(doc(db, 'siteSettings', 'main'), {
-      ...result.sanitized,
+    const s = result.sanitized;
+    const batch = writeBatch(db);
+
+    batch.set(doc(db, 'siteSettings', 'main'), {
+      ...s,
       updatedAt: serverTimestamp(),
     });
+
+    // Sync Hero Slideshow images into dedicated /siteImages collection
+    const maxSlides = Math.max(3, s.heroImageUrls.length);
+    for (let i = 0; i < maxSlides; i++) {
+      const slideNum = i + 1;
+      const docId = `hero-slide-${slideNum}`;
+      batch.set(doc(db, SITE_IMAGES_COLLECTION, docId), {
+        section: 'hero',
+        slotKey: docId,
+        label:
+          slideNum === 1
+            ? 'Hero Slideshow · Slide 01 (Primary)'
+            : `Hero Slideshow · Slide 0${slideNum}`,
+        imageUrl: s.heroImageUrls[i] ?? '',
+        sortOrder: slideNum,
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp(),
+      });
+    }
+
+    // Sync Cross-Section 3 Subsection images into /siteImages collection
+    batch.set(doc(db, SITE_IMAGES_COLLECTION, 'cross-sub-1'), {
+      section: 'cross_section',
+      slotKey: 'cross-sub-1',
+      label: `Cross Section · Subsection 01 (${s.crossSub1Title})`,
+      imageUrl: s.crossSub1ImageUrl,
+      sortOrder: 4,
+      createdAt: serverTimestamp(),
+      updatedAt: serverTimestamp(),
+    });
+    batch.set(doc(db, SITE_IMAGES_COLLECTION, 'cross-sub-2'), {
+      section: 'cross_section',
+      slotKey: 'cross-sub-2',
+      label: `Cross Section · Subsection 02 (${s.crossSub2Title})`,
+      imageUrl: s.crossSub2ImageUrl,
+      sortOrder: 5,
+      createdAt: serverTimestamp(),
+      updatedAt: serverTimestamp(),
+    });
+    batch.set(doc(db, SITE_IMAGES_COLLECTION, 'cross-sub-3'), {
+      section: 'cross_section',
+      slotKey: 'cross-sub-3',
+      label: `Cross Section · Subsection 03 (${s.crossSub3Title})`,
+      imageUrl: s.crossSub3ImageUrl,
+      sortOrder: 6,
+      createdAt: serverTimestamp(),
+      updatedAt: serverTimestamp(),
+    });
+
+    // Sync Consultation feature image into /siteImages collection
+    batch.set(doc(db, SITE_IMAGES_COLLECTION, 'consultation-feature'), {
+      section: 'consultation',
+      slotKey: 'consultation-feature',
+      label: 'Consultation Section · Feature Photograph',
+      imageUrl: s.consultationImageUrl,
+      sortOrder: 7,
+      createdAt: serverTimestamp(),
+      updatedAt: serverTimestamp(),
+    });
+
+    await batch.commit();
   } catch (error) {
     handleFirestoreError(error, OperationType.WRITE, SITE_SETTINGS_PATH);
   }
@@ -446,6 +564,15 @@ export async function createProject(input: ProjectFormInput): Promise<string> {
       createdAt: serverTimestamp(),
       updatedAt: serverTimestamp(),
     });
+    await setDoc(doc(db, SITE_IMAGES_COLLECTION, `portfolio-${ref.id}`), {
+      section: 'portfolio',
+      slotKey: ref.id,
+      label: `Portfolio · ${result.sanitized.title}`,
+      imageUrl: result.sanitized.imageUrl,
+      sortOrder: 30 + result.sanitized.sortOrder,
+      createdAt: serverTimestamp(),
+      updatedAt: serverTimestamp(),
+    });
     return ref.id;
   } catch (error) {
     handleFirestoreError(error, OperationType.CREATE, PROJECTS_COLLECTION);
@@ -460,10 +587,21 @@ export async function updateProject(id: string, input: ProjectFormInput): Promis
 
   const path = `${PROJECTS_COLLECTION}/${id}`;
   try {
-    await updateDoc(doc(db, PROJECTS_COLLECTION, id), {
+    const batch = writeBatch(db);
+    batch.update(doc(db, PROJECTS_COLLECTION, id), {
       ...result.sanitized,
       updatedAt: serverTimestamp(),
     });
+    batch.set(doc(db, SITE_IMAGES_COLLECTION, `portfolio-${id}`), {
+      section: 'portfolio',
+      slotKey: id,
+      label: `Portfolio · ${result.sanitized.title}`,
+      imageUrl: result.sanitized.imageUrl,
+      sortOrder: 30 + result.sanitized.sortOrder,
+      createdAt: serverTimestamp(),
+      updatedAt: serverTimestamp(),
+    });
+    await batch.commit();
   } catch (error) {
     handleFirestoreError(error, OperationType.UPDATE, path);
   }
@@ -473,6 +611,7 @@ export async function deleteProject(id: string): Promise<void> {
   const path = `${PROJECTS_COLLECTION}/${id}`;
   try {
     await deleteDoc(doc(db, PROJECTS_COLLECTION, id));
+    await deleteDoc(doc(db, SITE_IMAGES_COLLECTION, `portfolio-${id}`)).catch(() => undefined);
   } catch (error) {
     handleFirestoreError(error, OperationType.DELETE, path);
   }
@@ -490,6 +629,15 @@ export async function createService(input: ServiceFormInput): Promise<string> {
       createdAt: serverTimestamp(),
       updatedAt: serverTimestamp(),
     });
+    await setDoc(doc(db, SITE_IMAGES_COLLECTION, `collection-${ref.id}`), {
+      section: 'collections',
+      slotKey: ref.id,
+      label: `Collections · ${result.sanitized.title}`,
+      imageUrl: result.sanitized.imageUrl,
+      sortOrder: 10 + result.sanitized.sortOrder,
+      createdAt: serverTimestamp(),
+      updatedAt: serverTimestamp(),
+    });
     return ref.id;
   } catch (error) {
     handleFirestoreError(error, OperationType.CREATE, SERVICES_COLLECTION);
@@ -504,10 +652,21 @@ export async function updateService(id: string, input: ServiceFormInput): Promis
 
   const path = `${SERVICES_COLLECTION}/${id}`;
   try {
-    await updateDoc(doc(db, SERVICES_COLLECTION, id), {
+    const batch = writeBatch(db);
+    batch.update(doc(db, SERVICES_COLLECTION, id), {
       ...result.sanitized,
       updatedAt: serverTimestamp(),
     });
+    batch.set(doc(db, SITE_IMAGES_COLLECTION, `collection-${id}`), {
+      section: 'collections',
+      slotKey: id,
+      label: `Collections · ${result.sanitized.title}`,
+      imageUrl: result.sanitized.imageUrl,
+      sortOrder: 10 + result.sanitized.sortOrder,
+      createdAt: serverTimestamp(),
+      updatedAt: serverTimestamp(),
+    });
+    await batch.commit();
   } catch (error) {
     handleFirestoreError(error, OperationType.UPDATE, path);
   }
@@ -517,6 +676,7 @@ export async function deleteService(id: string): Promise<void> {
   const path = `${SERVICES_COLLECTION}/${id}`;
   try {
     await deleteDoc(doc(db, SERVICES_COLLECTION, id));
+    await deleteDoc(doc(db, SITE_IMAGES_COLLECTION, `collection-${id}`)).catch(() => undefined);
   } catch (error) {
     handleFirestoreError(error, OperationType.DELETE, path);
   }
@@ -618,6 +778,18 @@ export async function seedDefaultSiteContent(): Promise<void> {
       ...DEFAULT_SITE_SETTINGS,
       updatedAt: serverTimestamp(),
     });
+
+    for (const img of DEFAULT_SITE_IMAGES) {
+      batch.set(doc(db, SITE_IMAGES_COLLECTION, img.id), {
+        section: img.section,
+        slotKey: img.slotKey,
+        label: img.label,
+        imageUrl: img.imageUrl,
+        sortOrder: img.sortOrder,
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp(),
+      });
+    }
 
     for (const project of DEFAULT_PROJECTS) {
       batch.set(doc(db, PROJECTS_COLLECTION, project.id), {
