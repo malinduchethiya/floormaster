@@ -13,7 +13,7 @@ const SAFE_DATA_IMAGE_RE =
   /^data:image\/(jpeg|jpg|png|webp|gif|avif);base64,[a-zA-Z0-9+/=]+$/;
 const SAFE_HTTPS_URL_RE = /^https:\/\/[^\s]+$/;
 const YEAR_RE = /^[0-9]{4}$/;
-const MAX_IMAGE_DATA_LENGTH = 200000;
+const MAX_IMAGE_DATA_LENGTH = 900000;
 
 export function sanitizePhoneForTel(phone: string): string {
   const trimmed = phone.trim();

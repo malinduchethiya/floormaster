@@ -84,7 +84,7 @@ export function ServicesManager({ services }: ServicesManagerProps) {
     setIsUploadingImage(true);
     setSubmitError(null);
     try {
-      const dataUrl = await fileToFirestoreDataUrl(file, 1100);
+      const dataUrl = await fileToFirestoreDataUrl(file, 1920);
       setForm((prev) => ({ ...prev, imageUrl: dataUrl }));
       if (errors.imageUrl) {
         setErrors((prev) => {

@@ -482,12 +482,8 @@ export async function saveSiteSettings(input: SiteSettingsFormInput): Promise<vo
     const s = result.sanitized;
     const batch = writeBatch(db);
 
-    batch.set(doc(db, 'siteSettings', 'main'), {
-      ...s,
-      updatedAt: serverTimestamp(),
-    });
-
-    // Sync Hero Slideshow images into dedicated /siteImages collection
+    // Sync Hero Slideshow full-resolution images into dedicated /siteImages/hero-slide-* documents
+    // (Each document in /siteImages has its own 1MB Firestore capacity, preventing multi-slide quality drops)
     const maxSlides = Math.max(3, s.heroImageUrls.length);
     for (let i = 0; i < maxSlides; i++) {
       const slideNum = i + 1;
@@ -543,6 +539,41 @@ export async function saveSiteSettings(input: SiteSettingsFormInput): Promise<vo
       imageUrl: s.consultationImageUrl,
       sortOrder: 7,
       createdAt: serverTimestamp(),
+      updatedAt: serverTimestamp(),
+    });
+
+    // Keep siteSettings/main under Firestore's 1MB single-document limit when multiple high-res images are uploaded
+    const totalEmbeddedBytes =
+      s.heroImageUrls.reduce((acc, u) => acc + u.length, 0) +
+      s.crossSub1ImageUrl.length +
+      s.crossSub2ImageUrl.length +
+      s.crossSub3ImageUrl.length +
+      s.consultationImageUrl.length;
+
+    const keepInlineInSettings = totalEmbeddedBytes < 700000;
+
+    batch.set(doc(db, 'siteSettings', 'main'), {
+      ...s,
+      heroImageUrl: keepInlineInSettings ? s.heroImageUrl : '',
+      heroImageUrls: keepInlineInSettings
+        ? s.heroImageUrls
+        : s.heroImageUrls.filter((u) => u.startsWith('https://')),
+      crossSub1ImageUrl:
+        keepInlineInSettings || s.crossSub1ImageUrl.startsWith('https://')
+          ? s.crossSub1ImageUrl
+          : '',
+      crossSub2ImageUrl:
+        keepInlineInSettings || s.crossSub2ImageUrl.startsWith('https://')
+          ? s.crossSub2ImageUrl
+          : '',
+      crossSub3ImageUrl:
+        keepInlineInSettings || s.crossSub3ImageUrl.startsWith('https://')
+          ? s.crossSub3ImageUrl
+          : '',
+      consultationImageUrl:
+        keepInlineInSettings || s.consultationImageUrl.startsWith('https://')
+          ? s.consultationImageUrl
+          : '',
       updatedAt: serverTimestamp(),
     });
 

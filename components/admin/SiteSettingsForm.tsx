@@ -92,7 +92,7 @@ export function SiteSettingsForm({
       const selectedFiles = Array.from(files).slice(0, remainingSlots);
       const uploadedDataUrls: string[] = [];
       for (const file of selectedFiles) {
-        const dataUrl = await fileToFirestoreDataUrl(file, 1000);
+        const dataUrl = await fileToFirestoreDataUrl(file, 2560);
         uploadedDataUrls.push(dataUrl);
       }
 
@@ -117,7 +117,7 @@ export function SiteSettingsForm({
     setSlideInputError(null);
     setIsProcessingImage(true);
     try {
-      const dataUrl = await fileToFirestoreDataUrl(file, 1000);
+      const dataUrl = await fileToFirestoreDataUrl(file, 2560);
       const updated = [...form.heroImageUrls];
       updated[index] = dataUrl;
       syncSlides(updated);
@@ -145,7 +145,7 @@ export function SiteSettingsForm({
     setIsProcessingImage(true);
     setSubmitError(null);
     try {
-      const dataUrl = await fileToFirestoreDataUrl(file, 1000);
+      const dataUrl = await fileToFirestoreDataUrl(file, 1920);
       updateField(field, dataUrl);
     } catch (err) {
       setSubmitError(

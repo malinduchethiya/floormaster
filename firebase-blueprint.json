@@ -38,7 +38,7 @@
         "heroImageUrl": {
           "type": "string",
           "minLength": 0,
-          "maxLength": 200000,
+          "maxLength": 900000,
           "description": "Primary architectural hero image stored in Firestore as base64 Data URL or https URL."
         },
         "heroImageUrls": {
@@ -66,7 +66,7 @@
         "crossSub1ImageUrl": {
           "type": "string",
           "minLength": 0,
-          "maxLength": 200000,
+          "maxLength": 900000,
           "description": "Optional Firestore image for cross-section subsection 1."
         },
         "crossSub2Tag": {
@@ -90,7 +90,7 @@
         "crossSub2ImageUrl": {
           "type": "string",
           "minLength": 0,
-          "maxLength": 200000,
+          "maxLength": 900000,
           "description": "Optional Firestore image for cross-section subsection 2."
         },
         "crossSub3Tag": {
@@ -114,7 +114,7 @@
         "crossSub3ImageUrl": {
           "type": "string",
           "minLength": 0,
-          "maxLength": 200000,
+          "maxLength": 900000,
           "description": "Optional Firestore image for cross-section subsection 3."
         },
         "collectionsHeadline": {
@@ -156,7 +156,7 @@
         "consultationImageUrl": {
           "type": "string",
           "minLength": 0,
-          "maxLength": 200000,
+          "maxLength": 900000,
           "description": "Consultation CTA image stored in Firestore as base64 Data URL or https URL."
         },
         "consultationBadge": {
@@ -291,7 +291,7 @@
         "imageUrl": {
           "type": "string",
           "minLength": 0,
-          "maxLength": 200000,
+          "maxLength": 900000,
           "description": "Project photograph stored in Firestore as base64 Data URL or https URL."
         },
         "published": {
@@ -358,7 +358,7 @@
         "imageUrl": {
           "type": "string",
           "minLength": 0,
-          "maxLength": 200000,
+          "maxLength": 900000,
           "description": "Collection feature photograph stored in Firestore as base64 Data URL or https URL."
         },
         "sortOrder": {
@@ -550,7 +550,7 @@
         "imageUrl": {
           "type": "string",
           "minLength": 0,
-          "maxLength": 200000,
+          "maxLength": 900000,
           "description": "Image stored in Firestore as base64 Data URL or https URL."
         },
         "sortOrder": {

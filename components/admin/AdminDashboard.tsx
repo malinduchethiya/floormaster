@@ -79,7 +79,7 @@ const ADMIN_TABS: Array<{ id: AdminTab; label: string; description: string }> = 
 
 export function AdminDashboard({ user }: AdminDashboardProps) {
   const [activeTab, setActiveTab] = useState<AdminTab>('images');
-  const [settings, setSettings] = useState<SiteSettings>(DEFAULT_SITE_SETTINGS);
+  const [rawSettings, setSettings] = useState<SiteSettings>(DEFAULT_SITE_SETTINGS);
   const [hasStoredSettings, setHasStoredSettings] = useState(false);
   const [settingsLoaded, setSettingsLoaded] = useState(false);
   const [projectsLoaded, setProjectsLoaded] = useState(false);
@@ -94,6 +94,31 @@ export function AdminDashboard({ user }: AdminDashboardProps) {
   const [notice, setNotice] = useState<string | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const autoSeededRef = useRef(false);
+
+  const heroFromSiteImages = siteImages
+    .filter((img) => img.section === 'hero' && Boolean(img.imageUrl))
+    .map((img) => img.imageUrl);
+
+  const heroImageUrls =
+    heroFromSiteImages.length > 0 ? heroFromSiteImages : rawSettings.heroImageUrls;
+
+  const findSlotImg = (id: string, fallback: string) => {
+    const match = siteImages.find((img) => img.id === id || img.slotKey === id);
+    return match && match.imageUrl ? match.imageUrl : fallback;
+  };
+
+  const settings: SiteSettings = {
+    ...rawSettings,
+    heroImageUrls,
+    heroImageUrl: heroImageUrls[0] ?? rawSettings.heroImageUrl,
+    crossSub1ImageUrl: findSlotImg('cross-sub-1', rawSettings.crossSub1ImageUrl),
+    crossSub2ImageUrl: findSlotImg('cross-sub-2', rawSettings.crossSub2ImageUrl),
+    crossSub3ImageUrl: findSlotImg('cross-sub-3', rawSettings.crossSub3ImageUrl),
+    consultationImageUrl: findSlotImg(
+      'consultation-feature',
+      rawSettings.consultationImageUrl
+    ),
+  };
 
   useEffect(() => {
     const unsubSettings = subscribeSiteSettings(

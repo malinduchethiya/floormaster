@@ -46,7 +46,7 @@ export function SiteImagesManager({
     setFeedback(null);
     setErrorMsg(null);
     try {
-      const dataUrl = await fileToFirestoreDataUrl(file, 1000);
+      const dataUrl = await fileToFirestoreDataUrl(file, 2560);
       const nextSlides = [...settings.heroImageUrls];
       if (slideIndex < nextSlides.length) {
         nextSlides[slideIndex] = dataUrl;
@@ -119,7 +119,7 @@ export function SiteImagesManager({
     setFeedback(null);
     setErrorMsg(null);
     try {
-      const dataUrl = await fileToFirestoreDataUrl(file, 1000);
+      const dataUrl = await fileToFirestoreDataUrl(file, 1920);
       await saveSiteSettings({
         ...settings,
         [field]: dataUrl,
@@ -176,7 +176,7 @@ export function SiteImagesManager({
     setFeedback(null);
     setErrorMsg(null);
     try {
-      const dataUrl = await fileToFirestoreDataUrl(file, 1100);
+      const dataUrl = await fileToFirestoreDataUrl(file, 1920);
       await updateService(service.id, {
         title: service.title,
         categoryTag: service.categoryTag,
@@ -236,7 +236,7 @@ export function SiteImagesManager({
     setFeedback(null);
     setErrorMsg(null);
     try {
-      const dataUrl = await fileToFirestoreDataUrl(file, 1100);
+      const dataUrl = await fileToFirestoreDataUrl(file, 1920);
       await updateProject(project.id, {
         title: project.title,
         category: project.category,
