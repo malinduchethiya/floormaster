@@ -1,0 +1,6 @@
+{
+  "name": "Kestrel Construction",
+  "description": "Minimal construction company website with project gallery, direct WhatsApp and phone contact, and Firestore-backed admin panel.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

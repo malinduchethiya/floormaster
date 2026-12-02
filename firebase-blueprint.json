@@ -1,0 +1,391 @@
+{
+  "entities": {
+    "SiteSettings": {
+      "title": "SiteSettings",
+      "description": "Public business details, hero copy, and WhatsApp/phone contact settings managed by the site owner.",
+      "type": "object",
+      "properties": {
+        "businessName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "description": "Construction company or site owner brand name."
+        },
+        "ownerName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "description": "Site owner or lead contractor name."
+        },
+        "heroHeadline": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 140,
+          "description": "Primary hero heading displayed on the home page."
+        },
+        "heroSubheadline": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 320,
+          "description": "Supporting hero description."
+        },
+        "heroImageUrl": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500,
+          "description": "Primary architectural hero image URL or local asset path."
+        },
+        "aboutHeadline": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Heading for the about section."
+        },
+        "aboutDescription": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1200,
+          "description": "Concise company background and standards."
+        },
+        "phoneNumber": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 30,
+          "description": "Direct telephone number for voice calls."
+        },
+        "whatsappNumber": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 30,
+          "description": "WhatsApp phone number including country code."
+        },
+        "whatsappDefaultMessage": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300,
+          "description": "Default pre-filled WhatsApp inquiry message."
+        },
+        "email": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 120,
+          "description": "Optional public business email address."
+        },
+        "address": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "description": "Office or site yard address."
+        },
+        "workingHours": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Business hours for calls and visits."
+        },
+        "serviceArea": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Regions served by the construction team."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the last update."
+        }
+      },
+      "required": [
+        "businessName",
+        "ownerName",
+        "heroHeadline",
+        "heroSubheadline",
+        "heroImageUrl",
+        "aboutHeadline",
+        "aboutDescription",
+        "phoneNumber",
+        "whatsappNumber",
+        "whatsappDefaultMessage",
+        "email",
+        "address",
+        "workingHours",
+        "serviceArea",
+        "updatedAt"
+      ]
+    },
+    "Project": {
+      "title": "Project",
+      "description": "Construction gallery project entry displayed on the public site and managed from /admin.",
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "description": "Project title."
+        },
+        "category": {
+          "type": "string",
+          "enum": ["Residential", "Commercial", "Renovation", "Structural", "Civil"],
+          "maxLength": 40,
+          "description": "Project category used for gallery filtering."
+        },
+        "location": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "description": "City or district where the build was completed."
+        },
+        "year": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 4,
+          "pattern": "^[0-9]{4}$",
+          "description": "Four-digit completion year."
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 600,
+          "description": "Short project scope and build summary."
+        },
+        "imageUrl": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500,
+          "description": "Project photograph URL or local asset path."
+        },
+        "published": {
+          "type": "boolean",
+          "description": "Whether the project is visible on the public site."
+        },
+        "sortOrder": {
+          "type": "number",
+          "description": "Display ordering index."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when last updated."
+        }
+      },
+      "required": [
+        "title",
+        "category",
+        "location",
+        "year",
+        "description",
+        "imageUrl",
+        "published",
+        "sortOrder",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Service": {
+      "title": "Service",
+      "description": "Construction service offering managed from /admin.",
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "description": "Service name."
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 400,
+          "description": "Concise service scope description."
+        },
+        "sortOrder": {
+          "type": "number",
+          "description": "Display ordering index."
+        },
+        "active": {
+          "type": "boolean",
+          "description": "Whether the service is shown publicly."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when last updated."
+        }
+      },
+      "required": [
+        "title",
+        "description",
+        "sortOrder",
+        "active",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Testimonial": {
+      "title": "Testimonial",
+      "description": "Verified client testimonial tied to a completed build, managed from /admin.",
+      "type": "object",
+      "properties": {
+        "clientName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "description": "Full name of the client."
+        },
+        "clientRole": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "description": "Client title, organization, or homeowner attribution."
+        },
+        "projectRef": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "description": "Referenced project name and year."
+        },
+        "quote": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 500,
+          "description": "Client review statement."
+        },
+        "published": {
+          "type": "boolean",
+          "description": "Whether visible on the public site."
+        },
+        "sortOrder": {
+          "type": "number",
+          "description": "Display ordering index."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when last updated."
+        }
+      },
+      "required": [
+        "clientName",
+        "clientRole",
+        "projectRef",
+        "quote",
+        "published",
+        "sortOrder",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "FaqItem": {
+      "title": "FaqItem",
+      "description": "Frequently asked construction question and answer managed from /admin.",
+      "type": "object",
+      "properties": {
+        "question": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 180,
+          "description": "Common client question."
+        },
+        "answer": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 700,
+          "description": "Clear, direct answer."
+        },
+        "published": {
+          "type": "boolean",
+          "description": "Whether visible on the public site."
+        },
+        "sortOrder": {
+          "type": "number",
+          "description": "Display ordering index."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when last updated."
+        }
+      },
+      "required": [
+        "question",
+        "answer",
+        "published",
+        "sortOrder",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Explicit admin allowlist document keyed by Firebase Auth UID.",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 120,
+          "description": "Admin account email address."
+        },
+        "role": {
+          "type": "string",
+          "enum": ["admin"],
+          "maxLength": 20,
+          "description": "Admin role marker."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when added."
+        }
+      },
+      "required": ["email", "role", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/siteSettings/{settingId}": {
+      "schema": { "$ref": "#/entities/SiteSettings" },
+      "description": "Singleton site and contact settings document stored at /siteSettings/main."
+    },
+    "/projects/{projectId}": {
+      "schema": { "$ref": "#/entities/Project" },
+      "description": "Construction portfolio gallery projects."
+    },
+    "/services/{serviceId}": {
+      "schema": { "$ref": "#/entities/Service" },
+      "description": "Construction services offered by the business."
+    },
+    "/testimonials/{testimonialId}": {
+      "schema": { "$ref": "#/entities/Testimonial" },
+      "description": "Attributable client testimonials displayed publicly."
+    },
+    "/faqs/{faqId}": {
+      "schema": { "$ref": "#/entities/FaqItem" },
+      "description": "Frequently asked questions displayed publicly."
+    },
+    "/admins/{adminId}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Authorized admin UIDs."
+    }
+  }
+}
