@@ -102,82 +102,85 @@ export function ContactSection({ settings, services }: ContactSectionProps) {
     <section
       id="contact"
       aria-labelledby="contact-heading"
-      className="py-20 md:py-28 bg-[#F7F6F2] text-[#20211F] border-b border-[#20211F]/10"
+      className="py-20 md:py-28 bg-[#F4F5F6] text-[#111315] border-b border-[#111315]/15"
     >
-      <div className="w-[min(1280px,calc(100%-32px))] md:w-[min(1280px,calc(100%-56px))] mx-auto">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start">
-          {/* Left Column: Direct Contact Details */}
-          <div className="lg:col-span-5 space-y-8">
+      <div className="w-[min(1440px,calc(100%-32px))] md:w-[min(1440px,calc(100%-56px))] mx-auto">
+        <div className="grid grid-cols-1 lg:grid-cols-12 border border-[#111315]/15 bg-white">
+          {/* Left 5-Col Direct Engineering & WhatsApp Dispatch Panel */}
+          <div className="lg:col-span-5 p-6 sm:p-8 lg:p-10 bg-[#111315] text-[#F4F5F6] border-b lg:border-b-0 lg:border-r border-[#111315]/15 flex flex-col justify-between">
             <div>
-              <p className="text-xs font-bold tracking-[0.14em] uppercase text-[#B58B5B] mb-3">
-                CONTACT FLOORMASTER
+              <p className="font-mono text-xs font-bold uppercase tracking-[0.12em] text-[#E05A2B]">
+                12 · DIRECT CONTACT &amp; PROJECT INTAKE
               </p>
               <h2
                 id="contact-heading"
-                className="bc-display text-[clamp(2rem,3.6vw,3.1rem)] text-[#20211F] text-balance"
+                className="mt-2 bc-display text-[clamp(1.85rem,3vw,2.65rem)] text-[#F4F5F6] text-balance"
               >
-                Let’s Build Something Beautiful.
+                Dispatch Your Project Brief or Chat on WhatsApp.
               </h2>
-              <p className="mt-4 text-sm md:text-[15px] leading-[1.7] text-[#77766F]">
-                Whether you are planning a new residential build, upgrading a commercial showroom, or specifying industrial flooring, our team is ready to advise on materials, site preparation, and pricing.
+              <p className="mt-3 text-sm leading-[1.65] text-[#E2E5E9]/80">
+                Send your site location, floor plan, or slab photos directly on WhatsApp for rapid technical guidance, or complete the specification intake form.
               </p>
-            </div>
 
-            <div className="space-y-5 pt-6 border-t border-[#20211F]/12">
-              <div className="flex items-start gap-4">
-                <div className="grid w-10 h-10 shrink-0 place-items-center bg-[#20211F] text-[#B58B5B]">
-                  <Phone className="w-4 h-4" aria-hidden="true" />
-                </div>
-                <div>
-                  <p className="text-xs font-bold uppercase tracking-[0.08em] text-[#77766F]">
-                    Phone &amp; Consultation Line
-                  </p>
-                  <a
-                    href={telHref}
-                    className="mt-1 inline-block font-display text-lg font-bold text-[#20211F] hover:text-[#B58B5B] transition-colors tabular-nums"
-                  >
-                    {settings.phoneNumber}
-                  </a>
-                  <p className="text-xs text-[#77766F] mt-0.5">
-                    {settings.workingHours}
-                  </p>
-                </div>
-              </div>
-
-              <div className="flex items-start gap-4">
-                <div className="grid w-10 h-10 shrink-0 place-items-center bg-[#20211F] text-[#B58B5B]">
-                  <MessageCircle className="w-4 h-4" aria-hidden="true" />
-                </div>
-                <div>
-                  <p className="text-xs font-bold uppercase tracking-[0.08em] text-[#77766F]">
-                    WhatsApp Direct
-                  </p>
+              {/* High-Contrast WhatsApp Fast-Channel Block */}
+              <div className="mt-6 p-5 bg-[#191C20] border border-white/15">
+                <p className="font-mono text-xs font-bold uppercase text-[#E05A2B]">
+                  FASTEST RESPONSE · SRI LANKA
+                </p>
+                <p className="mt-1 font-display text-base font-bold text-[#F4F5F6]">
+                  Direct WhatsApp Engineering &amp; Quotation Line
+                </p>
+                <div className="mt-4 flex flex-wrap items-center gap-2.5">
                   <a
                     href={directWhatsappHref}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="mt-1 inline-block font-display text-base font-bold text-[#20211F] hover:text-[#B58B5B] transition-colors"
+                    className="inline-flex min-h-[42px] items-center justify-center gap-2 px-4 py-2 bg-[#E05A2B] hover:bg-[#c94c20] text-white font-display text-xs font-bold uppercase tracking-[0.05em] transition-colors whitespace-nowrap"
                   >
-                    Message Our Estimating Team →
+                    <MessageCircle className="w-4 h-4" aria-hidden="true" />
+                    <span>Open WhatsApp</span>
                   </a>
-                  <p className="text-xs text-[#77766F] mt-0.5">
-                    Share site photos, floor plans, or square footage directly.
-                  </p>
+                  <a
+                    href={telHref}
+                    className="inline-flex min-h-[42px] items-center justify-center gap-2 px-4 py-2 border border-white/25 hover:border-white/50 text-[#F4F5F6] font-mono text-xs font-bold transition-colors tabular-nums whitespace-nowrap"
+                  >
+                    <Phone className="w-3.5 h-3.5 text-[#E05A2B]" aria-hidden="true" />
+                    <span>{settings.phoneNumber}</span>
+                  </a>
+                </div>
+              </div>
+            </div>
+
+            {/* Structured Contact Telemetry */}
+            <div className="mt-8 pt-6 border-t border-white/15 space-y-4 text-xs">
+              <div className="flex items-start gap-3">
+                <Phone className="w-4 h-4 text-[#E05A2B] shrink-0 mt-0.5" aria-hidden="true" />
+                <div>
+                  <span className="block font-mono text-[11px] uppercase text-[#E2E5E9]/60">
+                    TELEPHONE &amp; HOURS
+                  </span>
+                  <a
+                    href={telHref}
+                    className="mt-0.5 inline-block font-mono text-sm font-bold text-[#F4F5F6] hover:text-[#E05A2B] tabular-nums"
+                  >
+                    {settings.phoneNumber}
+                  </a>
+                  <span className="block text-[#E2E5E9]/70 mt-0.5">
+                    {settings.workingHours}
+                  </span>
                 </div>
               </div>
 
               {settings.email && (
-                <div className="flex items-start gap-4">
-                  <div className="grid w-10 h-10 shrink-0 place-items-center bg-[#20211F] text-[#B58B5B]">
-                    <Mail className="w-4 h-4" aria-hidden="true" />
-                  </div>
+                <div className="flex items-start gap-3">
+                  <Mail className="w-4 h-4 text-[#E05A2B] shrink-0 mt-0.5" aria-hidden="true" />
                   <div>
-                    <p className="text-xs font-bold uppercase tracking-[0.08em] text-[#77766F]">
-                      Email Address
-                    </p>
+                    <span className="block font-mono text-[11px] uppercase text-[#E2E5E9]/60">
+                      EMAIL DESK
+                    </span>
                     <a
                       href={`mailto:${settings.email}`}
-                      className="mt-1 inline-block font-display text-base font-bold text-[#20211F] hover:text-[#B58B5B] transition-colors break-all"
+                      className="mt-0.5 inline-block font-mono text-sm font-bold text-[#F4F5F6] hover:text-[#E05A2B] break-all"
                     >
                       {settings.email}
                     </a>
@@ -185,74 +188,38 @@ export function ContactSection({ settings, services }: ContactSectionProps) {
                 </div>
               )}
 
-              <div className="flex items-start gap-4">
-                <div className="grid w-10 h-10 shrink-0 place-items-center bg-[#20211F] text-[#B58B5B]">
-                  <MapPin className="w-4 h-4" aria-hidden="true" />
-                </div>
+              <div className="flex items-start gap-3">
+                <MapPin className="w-4 h-4 text-[#E05A2B] shrink-0 mt-0.5" aria-hidden="true" />
                 <div>
-                  <p className="text-xs font-bold uppercase tracking-[0.08em] text-[#77766F]">
-                    Service Location
-                  </p>
-                  <p className="mt-1 font-display text-base font-bold text-[#20211F]">
+                  <span className="block font-mono text-[11px] uppercase text-[#E2E5E9]/60">
+                    OPERATIONAL COVERAGE
+                  </span>
+                  <span className="mt-0.5 block font-display text-sm font-bold text-[#F4F5F6]">
                     {settings.address}
-                  </p>
-                  <p className="text-xs text-[#77766F] mt-0.5">
-                    {settings.serviceArea}
-                  </p>
+                  </span>
                 </div>
-              </div>
-            </div>
-
-            {/* Direct Messaging Channels */}
-            <div className="pt-6 border-t border-[#20211F]/12">
-              <p className="text-xs font-bold uppercase tracking-[0.08em] text-[#77766F] mb-3">
-                Direct Connect
-              </p>
-              <div className="flex flex-wrap items-center gap-3">
-                <a
-                  href={directWhatsappHref}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="px-4 py-2 bg-[#20211F] hover:bg-[#292A27] text-[#F7F6F2] text-xs font-semibold tracking-[0.04em] transition-colors"
-                >
-                  WhatsApp
-                </a>
-                <a
-                  href={telHref}
-                  className="px-4 py-2 border border-[#20211F]/20 hover:border-[#B58B5B] text-[#20211F] text-xs font-semibold tracking-[0.04em] transition-colors"
-                >
-                  Direct Call
-                </a>
-                {settings.email && (
-                  <a
-                    href={`mailto:${settings.email}`}
-                    className="px-4 py-2 border border-[#20211F]/20 hover:border-[#B58B5B] text-[#20211F] text-xs font-semibold tracking-[0.04em] transition-colors"
-                  >
-                    Email Desk
-                  </a>
-                )}
               </div>
             </div>
           </div>
 
-          {/* Right Column: Project Inquiry Form */}
-          <div className="lg:col-span-7 bg-white border border-[#20211F]/12 p-6 sm:p-10">
+          {/* Right 7-Col Technical Specification & Quotation Form */}
+          <div className="lg:col-span-7 p-6 sm:p-8 lg:p-10 bg-white">
             {submitted ? (
-              <div className="py-8 space-y-6">
-                <div className="inline-flex items-center gap-3 px-4 py-2 bg-[#20211F] text-[#F7F6F2] text-xs font-bold uppercase tracking-[0.08em]">
-                  <Check className="w-4 h-4 text-[#B58B5B]" aria-hidden="true" />
-                  <span>Project Brief Prepared</span>
+              <div className="py-6 space-y-5">
+                <div className="inline-flex items-center gap-2.5 px-3.5 py-1.5 bg-[#111315] text-[#F4F5F6] font-mono text-xs font-bold uppercase">
+                  <Check className="w-4 h-4 text-[#E05A2B]" aria-hidden="true" />
+                  <span>SPECIFICATION BRIEF READY</span>
                 </div>
 
-                <h3 className="bc-display text-2xl sm:text-3xl text-[#20211F]">
-                  Dispatch Your Inquiry Directly.
+                <h3 className="bc-display text-2xl sm:text-3xl text-[#111315]">
+                  Dispatch Your Project Specification
                 </h3>
 
-                <p className="text-sm md:text-[15px] leading-[1.65] text-[#77766F]">
-                  Your inquiry for <strong className="text-[#20211F]">{serviceRequired}</strong> has been formatted with your contact and location details. Choose your preferred channel below to send it directly to our team:
+                <p className="text-sm md:text-[15px] leading-[1.6] text-[#5A626E]">
+                  Your inquiry for <strong className="text-[#111315]">{serviceRequired}</strong> has been structured. Choose your dispatch channel below:
                 </p>
 
-                <div className="p-4 bg-[#F7F6F2] border border-[#20211F]/10 text-xs text-[#20211F] leading-relaxed font-mono">
+                <div className="p-4 bg-[#F4F5F6] border border-[#111315]/15 text-xs text-[#111315] leading-relaxed font-mono">
                   {composedMessage}
                 </div>
 
@@ -261,7 +228,7 @@ export function ContactSection({ settings, services }: ContactSectionProps) {
                     href={inquiryWhatsappHref}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex min-h-[48px] items-center justify-center gap-2.5 px-6 py-3 bg-[#B58B5B] hover:bg-[#a1784a] text-[#20211F] text-xs font-bold tracking-[0.08em] uppercase transition-colors"
+                    className="inline-flex min-h-[46px] items-center justify-center gap-2 px-6 py-3 bg-[#E05A2B] hover:bg-[#c94c20] text-white font-display text-xs font-bold uppercase tracking-[0.06em] transition-colors"
                   >
                     <MessageCircle className="w-4 h-4" aria-hidden="true" />
                     <span>Send via WhatsApp</span>
@@ -270,9 +237,9 @@ export function ContactSection({ settings, services }: ContactSectionProps) {
                   {settings.email && (
                     <a
                       href={inquiryMailtoHref}
-                      className="inline-flex min-h-[48px] items-center justify-center gap-2.5 px-6 py-3 bg-[#20211F] hover:bg-[#292A27] text-[#F7F6F2] text-xs font-bold tracking-[0.08em] uppercase transition-colors"
+                      className="inline-flex min-h-[46px] items-center justify-center gap-2 px-6 py-3 bg-[#111315] hover:bg-[#191C20] text-[#F4F5F6] font-display text-xs font-bold uppercase tracking-[0.06em] transition-colors"
                     >
-                      <Mail className="w-4 h-4 text-[#B58B5B]" aria-hidden="true" />
+                      <Mail className="w-4 h-4 text-[#E05A2B]" aria-hidden="true" />
                       <span>Send via Email</span>
                     </a>
                   )}
@@ -280,28 +247,28 @@ export function ContactSection({ settings, services }: ContactSectionProps) {
                   <button
                     type="button"
                     onClick={() => setSubmitted(false)}
-                    className="px-4 py-3 text-xs font-semibold text-[#77766F] hover:text-[#20211F] underline underline-offset-4 cursor-pointer"
+                    className="px-4 py-2.5 font-mono text-xs font-bold text-[#5A626E] hover:text-[#111315] underline underline-offset-4 cursor-pointer"
                   >
-                    Edit Details
+                    EDIT BRIEF
                   </button>
                 </div>
               </div>
             ) : (
               <form onSubmit={handleSubmit} noValidate className="space-y-5">
-                <div className="border-b border-[#20211F]/10 pb-4">
-                  <h3 className="font-display text-xl sm:text-2xl font-bold text-[#20211F]">
-                    Request a Project Quotation
+                <div className="border-b border-[#111315]/15 pb-4">
+                  <h3 className="font-display text-xl sm:text-2xl font-extrabold text-[#111315]">
+                    Request an Itemized Project Quotation
                   </h3>
-                  <p className="mt-1 text-xs text-[#77766F]">
-                    Complete your project specifications below to send an inquiry to our flooring and construction specialists.
+                  <p className="mt-1 text-xs text-[#5A626E]">
+                    Enter your project parameters below to prepare a direct quotation request.
                   </p>
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
                     <label
                       htmlFor="contact-full-name"
-                      className="block text-xs font-bold uppercase tracking-[0.06em] text-[#20211F] mb-2"
+                      className="block font-mono text-xs font-bold uppercase text-[#111315] mb-1.5"
                     >
                       Full Name *
                     </label>
@@ -316,16 +283,16 @@ export function ContactSection({ settings, services }: ContactSectionProps) {
                         if (error) setError(null);
                       }}
                       placeholder="Your full name"
-                      className="w-full border border-[#20211F]/20 bg-[#F7F6F2] px-4 py-3 text-sm text-[#20211F] placeholder:text-[#77766F] focus:border-[#B58B5B] focus:bg-white focus:outline-none"
+                      className="w-full border border-[#111315]/25 bg-[#F4F5F6] px-3.5 py-2.5 text-sm text-[#111315] placeholder:text-[#5A626E] focus:border-[#E05A2B] focus:bg-white focus:outline-none"
                     />
                   </div>
 
                   <div>
                     <label
                       htmlFor="contact-phone"
-                      className="block text-xs font-bold uppercase tracking-[0.06em] text-[#20211F] mb-2"
+                      className="block font-mono text-xs font-bold uppercase text-[#111315] mb-1.5"
                     >
-                      Phone Number *
+                      Phone / WhatsApp Number *
                     </label>
                     <input
                       id="contact-phone"
@@ -337,17 +304,17 @@ export function ContactSection({ settings, services }: ContactSectionProps) {
                         setPhone(e.target.value);
                         if (error) setError(null);
                       }}
-                      placeholder="Phone or WhatsApp number"
-                      className="w-full border border-[#20211F]/20 bg-[#F7F6F2] px-4 py-3 text-sm text-[#20211F] placeholder:text-[#77766F] tabular-nums focus:border-[#B58B5B] focus:bg-white focus:outline-none"
+                      placeholder="e.g. 077 123 4567"
+                      className="w-full border border-[#111315]/25 bg-[#F4F5F6] px-3.5 py-2.5 text-sm text-[#111315] placeholder:text-[#5A626E] tabular-nums focus:border-[#E05A2B] focus:bg-white focus:outline-none"
                     />
                   </div>
 
                   <div>
                     <label
                       htmlFor="contact-email"
-                      className="block text-xs font-bold uppercase tracking-[0.06em] text-[#20211F] mb-2"
+                      className="block font-mono text-xs font-bold uppercase text-[#111315] mb-1.5"
                     >
-                      Email Address
+                      Email Address (Optional)
                     </label>
                     <input
                       id="contact-email"
@@ -356,22 +323,22 @@ export function ContactSection({ settings, services }: ContactSectionProps) {
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                       placeholder="you@example.com"
-                      className="w-full border border-[#20211F]/20 bg-[#F7F6F2] px-4 py-3 text-sm text-[#20211F] placeholder:text-[#77766F] focus:border-[#B58B5B] focus:bg-white focus:outline-none"
+                      className="w-full border border-[#111315]/25 bg-[#F4F5F6] px-3.5 py-2.5 text-sm text-[#111315] placeholder:text-[#5A626E] focus:border-[#E05A2B] focus:bg-white focus:outline-none"
                     />
                   </div>
 
                   <div>
                     <label
                       htmlFor="contact-service"
-                      className="block text-xs font-bold uppercase tracking-[0.06em] text-[#20211F] mb-2"
+                      className="block font-mono text-xs font-bold uppercase text-[#111315] mb-1.5"
                     >
-                      Service Required *
+                      Surface / Service System *
                     </label>
                     <select
                       id="contact-service"
                       value={serviceRequired}
                       onChange={(e) => setServiceRequired(e.target.value)}
-                      className="w-full border border-[#20211F]/20 bg-[#F7F6F2] px-4 py-3 text-sm text-[#20211F] focus:border-[#B58B5B] focus:bg-white focus:outline-none"
+                      className="w-full border border-[#111315]/25 bg-[#F4F5F6] px-3.5 py-2.5 text-sm text-[#111315] focus:border-[#E05A2B] focus:bg-white focus:outline-none"
                     >
                       {serviceOptions.map((option) => (
                         <option key={option} value={option}>
@@ -384,9 +351,9 @@ export function ContactSection({ settings, services }: ContactSectionProps) {
                   <div className="sm:col-span-2">
                     <label
                       htmlFor="contact-location"
-                      className="block text-xs font-bold uppercase tracking-[0.06em] text-[#20211F] mb-2"
+                      className="block font-mono text-xs font-bold uppercase text-[#111315] mb-1.5"
                     >
-                      Project Location
+                      Site Location (City / District in Sri Lanka)
                     </label>
                     <input
                       id="contact-location"
@@ -394,17 +361,17 @@ export function ContactSection({ settings, services }: ContactSectionProps) {
                       maxLength={120}
                       value={projectLocation}
                       onChange={(e) => setProjectLocation(e.target.value)}
-                      placeholder="City, town, or site location in Sri Lanka"
-                      className="w-full border border-[#20211F]/20 bg-[#F7F6F2] px-4 py-3 text-sm text-[#20211F] placeholder:text-[#77766F] focus:border-[#B58B5B] focus:bg-white focus:outline-none"
+                      placeholder="e.g. Colombo, Kandy, Galle, Negombo, Kurunegala..."
+                      className="w-full border border-[#111315]/25 bg-[#F4F5F6] px-3.5 py-2.5 text-sm text-[#111315] placeholder:text-[#5A626E] focus:border-[#E05A2B] focus:bg-white focus:outline-none"
                     />
                   </div>
 
                   <div className="sm:col-span-2">
                     <label
                       htmlFor="contact-description"
-                      className="block text-xs font-bold uppercase tracking-[0.06em] text-[#20211F] mb-2"
+                      className="block font-mono text-xs font-bold uppercase text-[#111315] mb-1.5"
                     >
-                      Project Description *
+                      Project Scope &amp; Approximate Area (sq ft) *
                     </label>
                     <textarea
                       id="contact-description"
@@ -416,8 +383,8 @@ export function ContactSection({ settings, services }: ContactSectionProps) {
                         setProjectDescription(e.target.value);
                         if (error) setError(null);
                       }}
-                      placeholder="Approximate floor area (sq ft), current floor condition, timeline, or specific requirements..."
-                      className="w-full border border-[#20211F]/20 bg-[#F7F6F2] px-4 py-3 text-sm text-[#20211F] placeholder:text-[#77766F] focus:border-[#B58B5B] focus:bg-white focus:outline-none resize-y"
+                      placeholder="Approximate floor area (sq ft), current slab condition, and target completion schedule..."
+                      className="w-full border border-[#111315]/25 bg-[#F4F5F6] px-3.5 py-2.5 text-sm text-[#111315] placeholder:text-[#5A626E] focus:border-[#E05A2B] focus:bg-white focus:outline-none resize-y"
                     />
                   </div>
                 </div>
@@ -433,9 +400,9 @@ export function ContactSection({ settings, services }: ContactSectionProps) {
 
                 <button
                   type="submit"
-                  className="w-full sm:w-auto inline-flex min-h-[50px] items-center justify-center gap-3 px-8 py-3.5 bg-[#B58B5B] hover:bg-[#a1784a] text-[#20211F] text-xs font-bold tracking-[0.08em] uppercase transition-colors cursor-pointer"
+                  className="w-full sm:w-auto inline-flex min-h-[48px] items-center justify-center gap-2.5 px-7 py-3 bg-[#E05A2B] hover:bg-[#c94c20] text-white font-display text-xs font-bold uppercase tracking-[0.06em] transition-colors cursor-pointer"
                 >
-                  <span>SEND PROJECT INQUIRY</span>
+                  <span>Generate Project Quotation Brief</span>
                   <ArrowRight className="w-4 h-4" aria-hidden="true" />
                 </button>
               </form>

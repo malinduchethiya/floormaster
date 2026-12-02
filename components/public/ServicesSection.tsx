@@ -1,261 +1,301 @@
 'use client';
 
-import { useRef } from 'react';
-import { ArrowUpRight } from 'lucide-react';
+import { useRef, useState } from 'react';
+import { ArrowRight, ArrowUpRight, MessageCircle } from 'lucide-react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useGSAP } from '@gsap/react';
 import type { ServiceItem, SiteSettings } from '@/lib/types';
+import { buildWhatsAppUrl } from '@/lib/validation';
 import { SafeImage } from '@/components/SafeImage';
-import { RollingText } from './RollingText';
 
 gsap.registerPlugin(ScrollTrigger);
 
 interface ServicesSectionProps {
   services: ServiceItem[];
   settings?: SiteSettings;
+  isLoading?: boolean;
   onSelectService: (serviceTitle: string) => void;
 }
 
-interface FlooringSystemSpec {
-  id: string;
-  number: string;
-  title: string;
-  subtitle: string;
-  description: string;
-  imageUrl: string;
-  spanClass: string;
-  aspectClass: string;
-  parallaxSpeed: number;
-}
-
-const FLOORING_SYSTEMS: FlooringSystemSpec[] = [
-  {
-    id: 'titanium-flooring',
-    number: '01.',
-    title: 'Titanium Flooring',
-    subtitle: 'Seamless Architectural Cement · Residential & Boutique Hospitality',
-    description:
-      'Hand-troweled decorative titanium cement surfaces offering a smooth, organic mineral depth. Ideal for modern living spaces, villas, galleries, and seamless indoor-outdoor floors.',
-    imageUrl: '/images/hero-titanium-flooring.jpg',
-    spanClass: 'lg:col-span-7',
-    aspectClass: 'aspect-[16/10]',
-    parallaxSpeed: -16,
-  },
-  {
-    id: 'concrete-cut-polish',
-    number: '02.',
-    title: 'Concrete Cut & Polish',
-    subtitle: 'Diamond-Ground & Densified Slabs · Commercial & Industrial',
-    description:
-      'Precision mechanical grinding, saw-cut expansion joints, and chemical densification that transform structural concrete into a high-clarity, dust-free architectural floor.',
-    imageUrl: '/images/concrete-cut-polish.jpg',
-    spanClass: 'lg:col-span-5',
-    aspectClass: 'aspect-[4/3]',
-    parallaxSpeed: 18,
-  },
-  {
-    id: 'epoxy-metallic-flooring',
-    number: '03.',
-    title: 'Epoxy & Metallic Flooring',
-    subtitle: 'High-Build Industrial Resin & Bespoke Metallic Finishes',
-    description:
-      'Heavy-duty industrial epoxy coatings alongside sculptural pearlescent metallic epoxy systems engineered for showrooms, retail spaces, studios, and production facilities.',
-    imageUrl: '/images/epoxy-metallic-flooring.jpg',
-    spanClass: 'lg:col-span-5',
-    aspectClass: 'aspect-[4/3]',
-    parallaxSpeed: -14,
-  },
-  {
-    id: 'wooden-flooring',
-    number: '04.',
-    title: 'Wooden Flooring',
-    subtitle: 'Engineered Hardwood, Timber Planks & Floor Designing',
-    description:
-      'Warm timber flooring and custom parquetry installed over moisture-protected subfloors, finished with durable satin oils for bedrooms, lounges, and hospitality suites.',
-    imageUrl: '/images/wooden-flooring.jpg',
-    spanClass: 'lg:col-span-7',
-    aspectClass: 'aspect-[16/10]',
-    parallaxSpeed: 16,
-  },
-  {
-    id: 'waterproofing-floor-sealing',
-    number: '05.',
-    title: 'Waterproofing & Floor Sealing',
-    subtitle: 'Moisture Barriers, Rooftop Decks & Protective Surface Sealers',
-    description:
-      'Comprehensive damp-proofing membranes, bathroom and terrace waterproofing, and stain-resistant penetrating sealers that safeguard concrete, titanium, and stone floors.',
-    imageUrl: '/images/waterproofing-sealing.jpg',
-    spanClass: 'lg:col-span-4',
-    aspectClass: 'aspect-[4/3]',
-    parallaxSpeed: -12,
-  },
-  {
-    id: 'carpeting-works',
-    number: '06.',
-    title: 'Carpeting Works',
-    subtitle: 'Acoustic Commercial Broadloom & Modular Carpet Systems',
-    description:
-      'Tailored carpet installations for corporate offices, boardrooms, hotel corridors, and event spaces requiring acoustic comfort and refined underfoot texture.',
-    imageUrl: '/images/carpeting-works.jpg',
-    spanClass: 'lg:col-span-4',
-    aspectClass: 'aspect-[4/3]',
-    parallaxSpeed: 14,
-  },
-  {
-    id: 'interior-construction-works',
-    number: '07.',
-    title: 'Interior & Construction Works',
-    subtitle: 'Screed Engineering, Floor Designing & General Construction',
-    description:
-      'Complete structural floor screeding, custom floor designing, masonry, interior renovations, and general civil construction works managed by one accountable team.',
-    imageUrl: '/images/project-renovation.jpg',
-    spanClass: 'lg:col-span-4',
-    aspectClass: 'aspect-[4/3]',
-    parallaxSpeed: -14,
-  },
-];
-
 export function ServicesSection({
   services,
+  settings,
+  isLoading = false,
   onSelectService,
 }: ServicesSectionProps) {
   const sectionRef = useRef<HTMLElement>(null);
+  const featureCardRef = useRef<HTMLDivElement>(null);
+  const imageFrameRef = useRef<HTMLDivElement>(null);
 
-  const mergedSystems = FLOORING_SYSTEMS.map((spec) => {
-    const match = services.find(
-      (s) => s.title.toLowerCase().trim() === spec.title.toLowerCase().trim()
-    );
-    return match ? { ...spec, description: match.description } : spec;
-  });
+  const [selectedId, setSelectedId] = useState<string>('');
+  const activeSystem =
+    services.find((item) => item.id === selectedId) ?? services[0] ?? null;
 
   useGSAP(
     () => {
       if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      if (services.length === 0) return;
 
-      const cards = gsap.utils.toArray<HTMLElement>('.gsap-bento-service-card');
+      gsap.fromTo(
+        '.gsap-service-tab',
+        {
+          x: -160,
+          rotationY: 75,
+          rotationZ: -14,
+          skewY: 12,
+          scale: 0.55,
+          opacity: 0,
+          transformPerspective: 1000,
+        },
+        {
+          x: 0,
+          rotationY: 0,
+          rotationZ: 0,
+          skewY: 0,
+          scale: 1,
+          opacity: 1,
+          duration: 1.25,
+          stagger: 0.08,
+          ease: 'elastic.out(1.05, 0.6)',
+          scrollTrigger: {
+            trigger: sectionRef.current,
+            start: 'top 76%',
+            toggleActions: 'play none none reverse',
+          },
+        }
+      );
 
-      cards.forEach((card) => {
-        const speed = Number(card.dataset.speed ?? 0);
-        const imgInner = card.querySelector<HTMLElement>('.gsap-bento-img');
-
-        // Scrubbed Bento Gallery card entrance & differential vertical depth
+      if (featureCardRef.current) {
         gsap.fromTo(
-          card,
-          { y: 40, opacity: 0.85 },
+          featureCardRef.current,
           {
-            y: speed,
+            y: 120,
+            rotationX: -45,
+            rotationY: -35,
+            scale: 0.72,
+            opacity: 0,
+            transformPerspective: 1100,
+          },
+          {
+            y: 0,
+            rotationX: 0,
+            rotationY: 0,
+            scale: 1,
             opacity: 1,
-            ease: 'none',
+            duration: 1.45,
+            ease: 'elastic.out(1.08, 0.58)',
             scrollTrigger: {
-              trigger: card,
-              start: 'top 92%',
-              end: 'bottom 15%',
-              scrub: 0.6,
+              trigger: sectionRef.current,
+              start: 'top 74%',
+              toggleActions: 'play none none reverse',
             },
           }
         );
-
-        // Internal image counter-parallax scrub inside the bento frame
-        if (imgInner) {
-          gsap.fromTo(
-            imgInner,
-            { scale: 1.12, yPercent: -6 },
-            {
-              scale: 1.0,
-              yPercent: 6,
-              ease: 'none',
-              scrollTrigger: {
-                trigger: card,
-                start: 'top bottom',
-                end: 'bottom top',
-                scrub: 0.6,
-              },
-            }
-          );
-        }
-      });
+      }
     },
-    { scope: sectionRef }
+    { scope: sectionRef, dependencies: [services.length] }
   );
+
+  const handleSelectTab = (id: string) => {
+    setSelectedId(id);
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    if (featureCardRef.current) {
+      gsap.fromTo(
+        featureCardRef.current,
+        {
+          rotationY: -28,
+          rotationX: 16,
+          skewY: 5,
+          scale: 0.9,
+          transformPerspective: 1000,
+        },
+        {
+          rotationY: 0,
+          rotationX: 0,
+          skewY: 0,
+          scale: 1,
+          duration: 1.15,
+          ease: 'elastic.out(1.15, 0.5)',
+          overwrite: 'auto',
+        }
+      );
+    }
+
+    if (imageFrameRef.current) {
+      gsap.fromTo(
+        imageFrameRef.current,
+        {
+          scale: 0.78,
+          rotationZ: -6,
+          skewX: 14,
+        },
+        {
+          scale: 1,
+          rotationZ: 0,
+          skewX: 0,
+          duration: 1.2,
+          ease: 'elastic.out(1.2, 0.48)',
+          overwrite: 'auto',
+        }
+      );
+    }
+  };
 
   return (
     <section
       ref={sectionRef}
       id="services"
       aria-labelledby="services-heading"
-      className="py-20 md:py-28 border-b border-[#20211F]/10"
+      className="py-20 md:py-28 bg-white text-[#0F2C59] overflow-hidden"
     >
-      <div className="w-[min(1280px,calc(100%-32px))] md:w-[min(1280px,calc(100%-56px))] mx-auto">
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-14">
-          <div>
-            <p className="text-xs font-bold tracking-[0.14em] uppercase text-[#B58B5B] mb-3">
-              ARCHITECTURAL FLOORING &amp; CONSTRUCTION SYSTEMS
-            </p>
-            <h2
-              id="services-heading"
-              className="bc-display text-[clamp(2rem,3.6vw,3.1rem)] text-balance"
-            >
-              Complete Flooring Solutions.
-            </h2>
+      <div className="w-[min(1400px,calc(100%-32px))] md:w-[min(1400px,calc(100%-64px))] mx-auto">
+        {/* Editorial Section Heading on Clean White Background (From Firestore) */}
+        <div>
+          <h2
+            id="services-heading"
+            className="bc-display text-[clamp(2.5rem,4.5vw,4.25rem)] text-[#0F2C59] font-normal text-balance"
+          >
+            {settings?.collectionsHeadline || 'Seven architectural flooring disciplines.'}
+          </h2>
+        </div>
+
+        {isLoading ? (
+          <div className="mt-12 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8">
+            <div className="lg:col-span-5 h-96 rounded-3xl bg-[#EFF6FF] animate-pulse" />
+            <div className="lg:col-span-7 h-96 rounded-3xl bg-[#EFF6FF] animate-pulse" />
           </div>
-          <p className="max-w-[420px] text-sm md:text-[15px] leading-[1.65] opacity-75">
-            Discover flooring systems and finishing solutions designed to transform residential, commercial, and industrial spaces.
-          </p>
-        </div>
-
-        {/* Scrubbed Asymmetric 12-Column Architectural Bento Grid */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10">
-          {mergedSystems.map((item) => (
-            <article
-              key={item.id}
-              data-speed={item.parallaxSpeed}
-              className={`gsap-bento-service-card ${item.spanClass} group flex flex-col justify-between bg-white text-[#20211F] border border-[#20211F]/10 transition-colors duration-200 hover:border-[#B58B5B] will-change-transform`}
+        ) : !activeSystem ? (
+          <div className="mt-12 rounded-3xl bg-[#EFF6FF] p-12 text-center">
+            <p className="text-base text-[#475569]">
+              No surface collections published in Firestore yet.
+            </p>
+          </div>
+        ) : (
+          /* Borderless Soft-Curved Interactive Monograph: Left Blue Index + Right Soft Blue/White Feature */
+          <div className="mt-12 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
+            {/* Left 5-Column Architectural Blue Index with Leaf Green Active Tab */}
+            <div
+              role="tablist"
+              aria-label="Flooring and Construction Systems"
+              className="lg:col-span-5 rounded-3xl bg-[#0F2C59] text-white p-4 flex flex-col gap-2 shadow-xl"
             >
-              <div>
-                <div className={`relative w-full ${item.aspectClass} overflow-hidden bg-[#D8D0C3]`}>
-                  <div className="gsap-bento-img w-full h-full will-change-transform">
-                    <SafeImage
-                      src={item.imageUrl}
-                      alt={`${item.title} — Floormaster`}
-                      fallbackTitle={item.title}
-                      className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
-                    />
-                  </div>
-                </div>
+              {services.map((item, idx) => {
+                const isSelected = item.id === activeSystem.id;
+                const displayNumber = String(idx + 1).padStart(2, '0');
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={isSelected}
+                    onClick={() => handleSelectTab(item.id)}
+                    className={`gsap-service-tab w-full text-left px-5 py-4.5 rounded-2xl transition-colors flex items-center justify-between gap-4 cursor-pointer will-change-transform ${
+                      isSelected
+                        ? 'bg-[#1E6F43] text-white shadow-lg'
+                        : 'bg-transparent text-white/85 hover:bg-[#163D7A] hover:text-white'
+                    }`}
+                  >
+                    <div className="flex items-baseline gap-4 min-w-0">
+                      <span
+                        className={`font-display italic text-lg tabular-nums shrink-0 ${
+                          isSelected ? 'text-white' : 'text-[#68D391]'
+                        }`}
+                      >
+                        {displayNumber}
+                      </span>
+                      <div className="min-w-0">
+                        <span className="font-display text-2xl sm:text-[26px] font-normal block truncate">
+                          {item.title}
+                        </span>
+                        <span
+                          className={`text-sm block truncate mt-0.5 font-normal ${
+                            isSelected ? 'text-white/90' : 'text-white/70'
+                          }`}
+                        >
+                          {item.categoryTag}
+                        </span>
+                      </div>
+                    </div>
 
-                <div className="p-6 sm:p-7">
-                  <div className="flex items-center gap-2 text-xs text-[#77766F] mb-2">
-                    <span className="font-mono font-semibold text-[#B58B5B] tabular-nums">
-                      {item.number}
+                    <span
+                      className={`grid w-9 h-9 rounded-full shrink-0 place-items-center transition-colors ${
+                        isSelected
+                          ? 'bg-white text-[#1E6F43]'
+                          : 'bg-[#163D7A] text-[#68D391]'
+                      }`}
+                    >
+                      <ArrowRight className="w-4 h-4" aria-hidden="true" />
                     </span>
-                    <span aria-hidden="true">·</span>
-                    <span>{item.subtitle}</span>
-                  </div>
+                  </button>
+                );
+              })}
+            </div>
 
-                  <h3 className="font-display text-xl sm:text-2xl font-bold tracking-tight text-[#20211F]">
-                    {item.title}
-                  </h3>
+            {/* Right 7-Column Soft Blue-White Feature Card */}
+            <div
+              ref={featureCardRef}
+              className="lg:col-span-7 rounded-3xl bg-[#EFF6FF] text-[#0F2C59] p-5 sm:p-7 lg:p-9 flex flex-col justify-between will-change-transform"
+            >
+              {/* Curved Image Frame */}
+              <div
+                ref={imageFrameRef}
+                className="relative aspect-[16/9] w-full rounded-2xl overflow-hidden bg-[#0F2C59] will-change-transform"
+              >
+                <SafeImage
+                  src={activeSystem.imageUrl}
+                  alt={`${activeSystem.title} — ${settings?.businessName || 'Floor Master'}`}
+                  fallbackTitle={activeSystem.title}
+                  className="w-full h-full object-cover transition-all duration-700"
+                />
+              </div>
 
-                  <p className="mt-2.5 text-sm md:text-[15px] leading-[1.65] text-[#77766F]">
-                    {item.description}
-                  </p>
+              {/* Editorial Readout Body */}
+              <div className="pt-7 sm:pt-8 px-1 sm:px-2">
+                <p className="text-xs sm:text-sm tracking-[0.12em] uppercase text-[#1E6F43] font-normal">
+                  {activeSystem.idealSpaces}
+                </p>
+
+                <h3 className="mt-2 bc-display text-3xl sm:text-4xl lg:text-5xl text-[#0F2C59] font-normal">
+                  {activeSystem.title}
+                </h3>
+
+                <p className="mt-4 text-base md:text-lg leading-[1.75] text-[#334155] font-normal">
+                  {activeSystem.description}
+                </p>
+
+                {/* Curved Action Buttons */}
+                <div className="mt-8 flex flex-wrap items-center gap-3.5">
+                  <button
+                    type="button"
+                    onClick={() => onSelectService(activeSystem.title)}
+                    className="inline-flex items-center justify-center gap-2.5 px-7 py-4 rounded-full bg-[#1E6F43] hover:bg-[#165834] text-white text-sm font-normal tracking-[0.03em] transition-colors whitespace-nowrap cursor-pointer"
+                  >
+                    <span>Request Quote for {activeSystem.title}</span>
+                    <ArrowRight className="w-4 h-4 text-white" aria-hidden="true" />
+                  </button>
+
+                  {settings?.whatsappNumber && (
+                    <a
+                      href={buildWhatsAppUrl(
+                        settings.whatsappNumber,
+                        `Hello ${settings.businessName || 'Floor Master'}, I would like details and a quotation for ${activeSystem.title}.`
+                      )}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center justify-center gap-2 px-6 py-4 rounded-full bg-[#0F2C59] hover:bg-[#163D7A] text-white text-sm font-normal transition-colors whitespace-nowrap"
+                    >
+                      <MessageCircle className="w-4 h-4 text-[#68D391]" aria-hidden="true" />
+                      <span>Inquire via WhatsApp</span>
+                      <ArrowUpRight className="w-4 h-4 text-white/75" aria-hidden="true" />
+                    </a>
+                  )}
                 </div>
               </div>
-
-              <div className="px-6 sm:px-7 pb-6 pt-4 border-t border-[#20211F]/8 flex items-center justify-between">
-                <button
-                  type="button"
-                  onClick={() => onSelectService(item.title)}
-                  className="inline-flex items-center gap-2 text-xs font-bold tracking-[0.08em] uppercase text-[#20211F] group-hover:text-[#B58B5B] transition-colors cursor-pointer"
-                >
-                  <RollingText label="Explore Service" />
-                  <ArrowUpRight className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" aria-hidden="true" />
-                </button>
-              </div>
-            </article>
-          ))}
-        </div>
+            </div>
+          </div>
+        )}
       </div>
     </section>
   );

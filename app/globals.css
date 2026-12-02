@@ -1,15 +1,15 @@
 @import "tailwindcss";
 
 @theme inline {
-  --font-sans: var(--font-dm-sans), ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
-  --color-ink: #20211F;
-  --color-charcoal: #20211F;
-  --color-charcoal-secondary: #292A27;
-  --color-muted: #77766F;
-  --color-paper: #F7F6F2;
-  --color-stone: #D8D0C3;
-  --color-bronze: #B58B5B;
+  --font-sans: var(--font-sans-arch), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-display-arch), ui-serif, Georgia, serif;
+  --font-mono: var(--font-mono-arch), ui-monospace, SFMono-Regular, monospace;
+  --color-graphite: #0F2C59;
+  --color-graphite-panel: #1B5E3A;
+  --color-concrete: #EFF6FF;
+  --color-offwhite: #FFFFFF;
+  --color-slate-muted: #475569;
+  --color-signal: #2F855A;
 }
 
 html {
@@ -19,14 +19,15 @@ html {
 body {
   margin: 0;
   font-family: var(--font-sans);
-  background-color: #F7F6F2;
-  color: #20211F;
+  font-weight: 400;
+  background-color: #FFFFFF;
+  color: #0F2C59;
   -webkit-font-smoothing: antialiased;
 }
 
 .bc-display {
   font-family: var(--font-display);
-  font-weight: 700;
-  letter-spacing: -0.035em;
+  font-weight: 400;
+  letter-spacing: -0.015em;
   line-height: 1.06;
 }

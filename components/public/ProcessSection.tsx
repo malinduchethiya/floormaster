@@ -5,38 +5,48 @@ import { useState } from 'react';
 const STEPS = [
   {
     number: '01',
-    title: 'Consultation',
-    summary: 'Understand the customer’s space and requirements.',
+    code: 'Chapter I',
+    title: 'Material Dialogue & Specification',
+    summary: 'Understanding spatial light, daily movement, and architectural character.',
     detail:
-      'We discuss your architectural vision, how the space will be used, traffic demands, and desired visual aesthetic—helping you compare titanium, polished concrete, epoxy, timber, or carpeting options.',
+      'We evaluate how your space lives—natural light, humidity, and daily footfall—to curate the ideal titanium cement, polished concrete, epoxy, timber, or textile surface.',
+    deliverable: 'Curated Specification & Physical Sample Board',
   },
   {
     number: '02',
-    title: 'Site Assessment',
-    summary: 'Evaluate the project and flooring requirements.',
+    code: 'Chapter II',
+    title: 'On-Site Substrate & Moisture Study',
+    summary: 'Digital moisture readings, screed flatness verification, and laser measurement.',
     detail:
-      'Our technical team visits your property to measure floor areas, inspect existing concrete slabs or screed levels, check moisture conditions, and identify any structural preparation needed.',
+      'Our specialists visit your Sri Lankan site to record exact dimensions, test subfloor moisture vapor emission, inspect screed integrity, and plan discreet movement joints.',
+    deliverable: 'Substrate Assessment & Exact Area Takeoff',
   },
   {
     number: '03',
-    title: 'Solution & Planning',
-    summary: 'Recommend suitable materials and finishing solutions.',
+    code: 'Chapter III',
+    title: 'Transparent Proposal & Timeline',
+    summary: 'Clear square-foot pricing and a calm, phased installation schedule.',
     detail:
-      'We present a tailored specification, material samples, clear pricing, and an installation schedule aligned with your renovation or construction timeline.',
+      'You receive a complete, itemized proposal covering substrate leveling, damp-proof membranes, primary surface craft, protective sealing, and confirmed handover dates.',
+    deliverable: 'Itemized Proposal & Schedule of Works',
   },
   {
     number: '04',
-    title: 'Professional Installation',
-    summary: 'Execute the project with attention to quality and detail.',
+    code: 'Chapter IV',
+    title: 'Substrate Preparation & Surface Craft',
+    summary: 'Dust-extracted diamond grinding, screed leveling, and artisanal troweling.',
     detail:
-      'Our skilled installers prepare the substrate, apply waterproofing or leveling layers, and execute the flooring finish using precision diamond grinding, troweling, or resin equipment.',
+      'Our in-house artisans prepare the slab with dust-controlled diamond tooling, apply vapor barriers, and execute hand-troweled titanium, concrete densification, or seamless resin.',
+    deliverable: 'In-House Artisanal & Technical Execution',
   },
   {
     number: '05',
-    title: 'Final Handover',
-    summary: 'Complete the work and review the finished result.',
+    code: 'Chapter V',
+    title: 'Protective Sealing & Handover',
+    summary: 'Mineral or satin sealing, fine joint detailing, and care guidance.',
     detail:
-      'Following final protective sealing and site cleanup, we walk through the finished floor with you and provide straightforward care guidelines to preserve its finish for years.',
+      'Following penetrating sealer curing and thorough site presentation, we walk the finished floor with you and provide tailored care notes for lasting beauty.',
+    deliverable: 'Personal Walkthrough & Care Monograph',
   },
 ];
 
@@ -48,28 +58,30 @@ export function ProcessSection() {
     <section
       id="process"
       aria-labelledby="process-heading"
-      className="py-20 md:py-28 bg-[#292A27] text-[#F7F6F2] border-b border-white/10"
+      className="py-20 md:py-28 bg-white text-[#0F2C59]"
     >
-      <div className="w-[min(1280px,calc(100%-32px))] md:w-[min(1280px,calc(100%-56px))] mx-auto">
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-14">
-          <div>
-            <p className="text-xs font-bold tracking-[0.14em] uppercase text-[#B58B5B] mb-3">
-              HOW WE WORK
+      <div className="w-[min(1400px,calc(100%-32px))] md:w-[min(1400px,calc(100%-64px))] mx-auto">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-end">
+          <div className="lg:col-span-7">
+            <p className="text-xs sm:text-sm tracking-[0.16em] uppercase text-[#1E6F43] font-normal">
+              05 · The Method &amp; Craft
             </p>
             <h2
               id="process-heading"
-              className="bc-display text-[clamp(2rem,3.6vw,3.1rem)] text-[#F7F6F2] text-balance"
+              className="mt-3 bc-display text-[clamp(2.5rem,4.5vw,4.25rem)] text-[#0F2C59] font-normal text-balance"
             >
-              A Structured Five-Stage Installation Process.
+              Five quiet chapters from raw slab to finished floor.
             </h2>
           </div>
-          <p className="max-w-[400px] text-sm md:text-[15px] text-[#D8D0C3]/80 leading-[1.65]">
-            From first consultation to final protective sealing, every stage is planned to deliver a durable, defect-free floor.
-          </p>
+          <div className="lg:col-span-5">
+            <p className="text-base md:text-lg text-[#475569] leading-[1.75] font-normal">
+              Enduring floors begin beneath the surface. Our five-stage practice honours patient substrate preparation, moisture control, and unhurried finishing.
+            </p>
+          </div>
         </div>
 
-        {/* Interactive 5-Step Horizontal & Vertical Timeline */}
-        <div className="grid grid-cols-1 lg:grid-cols-5 border-t border-white/15">
+        {/* 5-Stage Soft Curved Editorial Cards */}
+        <div className="mt-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
           {STEPS.map((step, index) => {
             const isSelected = index === activeIndex;
             return (
@@ -78,63 +90,76 @@ export function ProcessSection() {
                 type="button"
                 onClick={() => setActiveIndex(index)}
                 aria-pressed={isSelected}
-                className={`text-left p-6 sm:p-7 border-b lg:border-b-0 lg:border-r last:border-r-0 border-white/12 transition-colors flex flex-col justify-between cursor-pointer ${
+                className={`text-left p-6 rounded-3xl transition-all flex flex-col justify-between cursor-pointer ${
                   isSelected
-                    ? 'bg-[#20211F]'
-                    : 'bg-transparent hover:bg-[#20211F]/50'
+                    ? 'bg-[#1E6F43] text-white shadow-xl'
+                    : 'bg-[#EFF6FF] text-[#0F2C59] hover:bg-[#E0EEFF]'
                 }`}
               >
                 <div>
                   <div className="flex items-center justify-between gap-2 mb-5">
                     <span
-                      className={`font-mono text-xs font-bold tracking-[0.08em] tabular-nums ${
-                        isSelected ? 'text-[#B58B5B]' : 'text-[#D8D0C3]/60'
+                      className={`font-display italic text-lg ${
+                        isSelected ? 'text-white' : 'text-[#1E6F43]'
                       }`}
                     >
-                      {step.number} —
+                      {step.code}
                     </span>
                     <span
-                      aria-hidden="true"
-                      className={`h-0.5 w-8 transition-colors ${
-                        isSelected ? 'bg-[#B58B5B]' : 'bg-white/15'
+                      className={`text-xs tabular-nums ${
+                        isSelected ? 'text-white/85' : 'text-[#475569]'
                       }`}
-                    />
+                    >
+                      {step.number}
+                    </span>
                   </div>
 
-                  <h3 className="font-display text-lg sm:text-xl font-bold tracking-tight text-[#F7F6F2]">
+                  <h3 className="font-display text-2xl font-normal leading-snug">
                     {step.title}
                   </h3>
 
-                  <p className="mt-2.5 text-xs sm:text-sm leading-relaxed text-[#D8D0C3]/80">
+                  <p
+                    className={`mt-3 text-sm leading-relaxed font-normal ${
+                      isSelected ? 'text-white/95' : 'text-[#475569]'
+                    }`}
+                  >
                     {step.summary}
                   </p>
                 </div>
 
-                <span className="mt-6 inline-block text-[11px] font-semibold uppercase tracking-[0.08em] text-[#B58B5B]">
-                  {isSelected ? 'Active Stage' : 'Inspect Stage'}
+                <span
+                  className={`mt-6 inline-block text-xs tracking-[0.08em] uppercase ${
+                    isSelected ? 'text-white' : 'text-[#1E6F43]'
+                  }`}
+                >
+                  {isSelected ? 'Reading Chapter' : 'Read Note →'}
                 </span>
               </button>
             );
           })}
         </div>
 
-        {/* Expanded Stage Detail Bar */}
-        <div className="mt-8 p-6 sm:p-8 bg-[#20211F] border border-white/12 flex flex-col md:flex-row md:items-center justify-between gap-6">
-          <div>
-            <p className="text-xs font-mono font-bold uppercase tracking-[0.1em] text-[#B58B5B]">
-              Stage {activeStep.number} · {activeStep.title}
-            </p>
-            <p className="mt-2 max-w-3xl text-sm md:text-[15px] leading-[1.7] text-[#F7F6F2]/90">
+        {/* Active Stage Curved Architectural Blue Detail Card */}
+        <div className="mt-6 rounded-3xl bg-[#0F2C59] text-white p-6 sm:p-8 lg:p-10 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center shadow-xl">
+          <div className="lg:col-span-8">
+            <div className="flex flex-wrap items-center gap-2.5 text-xs sm:text-sm text-white/80">
+              <span className="text-[#68D391]">
+                {activeStep.code} · {activeStep.title}
+              </span>
+              <span aria-hidden="true">·</span>
+              <span>Outcome: {activeStep.deliverable}</span>
+            </div>
+            <p className="mt-3 font-display text-2xl sm:text-3xl font-normal leading-[1.5] text-white">
               {activeStep.detail}
             </p>
           </div>
 
-          <div className="flex items-center gap-2 shrink-0">
+          <div className="lg:col-span-4 flex items-center lg:justify-end gap-3">
             <button
               type="button"
               disabled={activeIndex === 0}
               onClick={() => setActiveIndex((prev) => Math.max(0, prev - 1))}
-              className="px-4 py-2 border border-white/20 text-xs font-semibold uppercase tracking-[0.06em] text-[#F7F6F2] hover:border-[#B58B5B] disabled:opacity-35 transition-colors cursor-pointer"
+              className="px-6 py-3 rounded-full bg-white/15 text-sm font-normal text-white hover:bg-white/25 disabled:opacity-40 transition-colors cursor-pointer"
             >
               Previous
             </button>
@@ -142,9 +167,9 @@ export function ProcessSection() {
               type="button"
               disabled={activeIndex === STEPS.length - 1}
               onClick={() => setActiveIndex((prev) => Math.min(STEPS.length - 1, prev + 1))}
-              className="px-4 py-2 bg-[#B58B5B] text-[#20211F] text-xs font-bold uppercase tracking-[0.06em] hover:bg-[#a1784a] disabled:opacity-35 transition-colors cursor-pointer"
+              className="px-6 py-3 rounded-full bg-[#1E6F43] hover:bg-[#165834] text-white text-sm font-normal disabled:opacity-40 transition-colors cursor-pointer"
             >
-              Next Stage
+              Next Chapter
             </button>
           </div>
         </div>

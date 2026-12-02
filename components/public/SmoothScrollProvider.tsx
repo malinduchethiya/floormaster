@@ -13,10 +13,13 @@ export function SmoothScrollProvider() {
     if (prefersReduced) return;
 
     const lenis = new Lenis({
-      duration: 1.15,
+      lerp: 0.055,
+      duration: 1.6,
       easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
       smoothWheel: true,
-      touchMultiplier: 1.5,
+      wheelMultiplier: 0.9,
+      touchMultiplier: 1.4,
+      infinite: false,
     });
 
     lenis.on('scroll', ScrollTrigger.update);
@@ -40,7 +43,11 @@ export function SmoothScrollProvider() {
       if (!destination) return;
 
       event.preventDefault();
-      lenis.scrollTo(destination as HTMLElement, { offset: -64, duration: 1.2 });
+      lenis.scrollTo(destination as HTMLElement, {
+        offset: -32,
+        duration: 1.65,
+        easing: (t: number) => 1 - Math.pow(1 - t, 4),
+      });
 
       if (window.history && window.history.pushState) {
         window.history.pushState(null, '', href);

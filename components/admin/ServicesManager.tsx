@@ -7,8 +7,13 @@ import {
   deleteService,
   updateService,
 } from '@/lib/firestore-service';
-import type { ServiceFormInput, ServiceItem } from '@/lib/types';
+import {
+  LOCAL_IMAGE_PRESETS,
+  type ServiceFormInput,
+  type ServiceItem,
+} from '@/lib/types';
 import { validateService } from '@/lib/validation';
+import { SafeImage } from '@/components/SafeImage';
 
 interface ServicesManagerProps {
   services: ServiceItem[];
@@ -17,7 +22,10 @@ interface ServicesManagerProps {
 function emptyServiceForm(nextOrder: number): ServiceFormInput {
   return {
     title: '',
+    categoryTag: 'Architectural Flooring System',
+    idealSpaces: 'Residences · Commercial Galleries · Hospitality',
     description: '',
+    imageUrl: '/images/hero-architectural-floor.jpg',
     sortOrder: nextOrder,
     active: true,
   };
@@ -48,7 +56,10 @@ export function ServicesManager({ services }: ServicesManagerProps) {
     setEditingId(service.id);
     setForm({
       title: service.title,
+      categoryTag: service.categoryTag,
+      idealSpaces: service.idealSpaces,
       description: service.description,
+      imageUrl: service.imageUrl,
       sortOrder: service.sortOrder,
       active: service.active,
     });
@@ -70,7 +81,7 @@ export function ServicesManager({ services }: ServicesManagerProps) {
     const validation = validateService(form);
     if (!validation.ok) {
       setErrors(validation.errors);
-      setSubmitError('Please fix the highlighted service fields.');
+      setSubmitError('Please fix the highlighted collection fields.');
       return;
     }
 
@@ -79,16 +90,38 @@ export function ServicesManager({ services }: ServicesManagerProps) {
     try {
       if (editingId) {
         await updateService(editingId, form);
-        setFeedback(`Updated "${form.title.trim()}".`);
+        setFeedback(`Synced "${form.title.trim()}" to Firestore.`);
       } else {
         await createService(form);
-        setFeedback(`Added "${form.title.trim()}".`);
+        setFeedback(`Added "${form.title.trim()}" to Firestore.`);
       }
       closeForm();
     } catch {
-      setSubmitError('Could not save service to Firestore. Confirm admin permissions.');
+      setSubmitError('Could not save collection to Firestore. Confirm admin permissions.');
     } finally {
       setIsSubmitting(false);
+    }
+  };
+
+  const handleToggleActive = async (service: ServiceItem) => {
+    setSubmitError(null);
+    try {
+      await updateService(service.id, {
+        title: service.title,
+        categoryTag: service.categoryTag,
+        idealSpaces: service.idealSpaces,
+        description: service.description,
+        imageUrl: service.imageUrl,
+        sortOrder: service.sortOrder,
+        active: !service.active,
+      });
+      setFeedback(
+        service.active
+          ? `Hidden "${service.title}" in Firestore.`
+          : `Published "${service.title}" in Firestore.`
+      );
+    } catch {
+      setSubmitError('Could not update collection visibility.');
     }
   };
 
@@ -98,9 +131,9 @@ export function ServicesManager({ services }: ServicesManagerProps) {
     try {
       await deleteService(service.id);
       setConfirmDeleteId(null);
-      setFeedback(`Removed "${service.title}".`);
+      setFeedback(`Removed "${service.title}" from Firestore.`);
     } catch {
-      setSubmitError('Could not delete service.');
+      setSubmitError('Could not delete collection.');
     } finally {
       setIsSubmitting(false);
     }
@@ -111,10 +144,10 @@ export function ServicesManager({ services }: ServicesManagerProps) {
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <h2 className="font-display text-lg font-semibold text-zinc-950">
-            Construction Services ({services.length})
+            Flooring &amp; Surface Collections ({services.length})
           </h2>
           <p className="mt-0.5 text-xs text-zinc-500">
-            Manage the numbered list of services displayed on your homepage.
+            Every collection item below is stored in Firestore (`services` collection) and rendered directly on the Overview and Collections pages.
           </p>
         </div>
 
@@ -124,7 +157,7 @@ export function ServicesManager({ services }: ServicesManagerProps) {
           className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium bg-zinc-950 text-white hover:bg-zinc-800 transition-colors cursor-pointer"
         >
           <Plus className="w-4 h-4" aria-hidden="true" />
-          <span>Add Service</span>
+          <span>Add Collection System</span>
         </button>
       </div>
 
@@ -143,26 +176,26 @@ export function ServicesManager({ services }: ServicesManagerProps) {
         <form
           onSubmit={handleSave}
           noValidate
-          className="bg-white border border-zinc-300 p-6 space-y-4"
+          className="bg-white border border-zinc-300 p-6 space-y-5"
         >
           <div className="flex items-center justify-between border-b border-zinc-200 pb-4">
             <h3 className="font-display text-base font-semibold text-zinc-950">
-              {editingId ? 'Edit Service' : 'New Service'}
+              {editingId ? 'Edit Collection System' : 'New Collection System'}
             </h3>
             <button
               type="button"
               onClick={closeForm}
-              aria-label="Close service form"
+              aria-label="Close collection form"
               className="p-1.5 text-zinc-500 hover:text-zinc-950 cursor-pointer"
             >
               <X className="w-4 h-4" aria-hidden="true" />
             </button>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
-            <div className="sm:col-span-3">
+          <div className="grid grid-cols-1 sm:grid-cols-12 gap-4">
+            <div className="sm:col-span-5">
               <label htmlFor="svc-title" className="block text-xs font-medium text-zinc-700 mb-1.5">
-                Service Title
+                Collection Title
               </label>
               <input
                 id="svc-title"
@@ -170,13 +203,31 @@ export function ServicesManager({ services }: ServicesManagerProps) {
                 maxLength={100}
                 value={form.title}
                 onChange={(e) => setForm((s) => ({ ...s, title: e.target.value }))}
-                placeholder="e.g. Foundation & Concrete Works"
+                placeholder="e.g. Titanium Flooring"
                 className="w-full px-3.5 py-2 text-sm border border-zinc-300 text-zinc-950 focus:outline-none focus:border-zinc-950"
               />
               {errors.title && <p className="mt-1 text-xs text-red-700">{errors.title}</p>}
             </div>
 
-            <div>
+            <div className="sm:col-span-5">
+              <label htmlFor="svc-categoryTag" className="block text-xs font-medium text-zinc-700 mb-1.5">
+                Category Subtitle (Shown in Blue Tab List)
+              </label>
+              <input
+                id="svc-categoryTag"
+                type="text"
+                maxLength={100}
+                value={form.categoryTag}
+                onChange={(e) => setForm((s) => ({ ...s, categoryTag: e.target.value }))}
+                placeholder="e.g. Architectural Cementitious Finish"
+                className="w-full px-3.5 py-2 text-sm border border-zinc-300 text-zinc-950 focus:outline-none focus:border-zinc-950"
+              />
+              {errors.categoryTag && (
+                <p className="mt-1 text-xs text-red-700">{errors.categoryTag}</p>
+              )}
+            </div>
+
+            <div className="sm:col-span-2">
               <label htmlFor="svc-order" className="block text-xs font-medium text-zinc-700 mb-1.5">
                 Order
               </label>
@@ -193,24 +244,82 @@ export function ServicesManager({ services }: ServicesManagerProps) {
               />
               {errors.sortOrder && <p className="mt-1 text-xs text-red-700">{errors.sortOrder}</p>}
             </div>
+
+            <div className="sm:col-span-12">
+              <label htmlFor="svc-idealSpaces" className="block text-xs font-medium text-zinc-700 mb-1.5">
+                Ideal Applications / Spaces Eyebrow
+              </label>
+              <input
+                id="svc-idealSpaces"
+                type="text"
+                maxLength={140}
+                value={form.idealSpaces}
+                onChange={(e) => setForm((s) => ({ ...s, idealSpaces: e.target.value }))}
+                placeholder="e.g. Villas · Living Spaces · Boutique Hotels · Galleries"
+                className="w-full px-3.5 py-2 text-sm border border-zinc-300 text-zinc-950 focus:outline-none focus:border-zinc-950"
+              />
+              {errors.idealSpaces && (
+                <p className="mt-1 text-xs text-red-700">{errors.idealSpaces}</p>
+              )}
+            </div>
           </div>
 
           <div>
             <label htmlFor="svc-description" className="block text-xs font-medium text-zinc-700 mb-1.5">
-              Description
+              Collection Description
             </label>
             <textarea
               id="svc-description"
               rows={3}
-              maxLength={400}
+              maxLength={500}
               value={form.description}
               onChange={(e) => setForm((s) => ({ ...s, description: e.target.value }))}
-              placeholder="Concise summary of this service..."
+              placeholder="Detailed overview of this flooring system..."
               className="w-full px-3.5 py-2 text-sm border border-zinc-300 text-zinc-950 focus:outline-none focus:border-zinc-950"
             />
             {errors.description && (
               <p className="mt-1 text-xs text-red-700">{errors.description}</p>
             )}
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-12 gap-4 items-start">
+            <div className="md:col-span-8 space-y-2">
+              <label htmlFor="svc-imageUrl" className="block text-xs font-medium text-zinc-700">
+                Collection Feature Image URL (https:// or /images/...)
+              </label>
+              <input
+                id="svc-imageUrl"
+                type="text"
+                maxLength={500}
+                value={form.imageUrl}
+                onChange={(e) => setForm((s) => ({ ...s, imageUrl: e.target.value }))}
+                className="w-full px-3.5 py-2 text-sm border border-zinc-300 text-zinc-950 focus:outline-none focus:border-zinc-950"
+              />
+              {errors.imageUrl && <p className="text-xs text-red-700">{errors.imageUrl}</p>}
+              <div className="flex flex-wrap gap-1.5 pt-1">
+                {LOCAL_IMAGE_PRESETS.map((preset) => (
+                  <button
+                    key={preset.url}
+                    type="button"
+                    onClick={() => setForm((s) => ({ ...s, imageUrl: preset.url }))}
+                    className="px-2.5 py-1 text-xs border border-zinc-200 text-zinc-700 hover:bg-zinc-100 cursor-pointer"
+                  >
+                    {preset.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="md:col-span-4">
+              <div className="aspect-[16/9] bg-zinc-100 border border-zinc-200 overflow-hidden">
+                <SafeImage
+                  src={form.imageUrl}
+                  alt="Collection image preview"
+                  fallbackTitle="Preview"
+                  className="w-full h-full object-cover"
+                />
+              </div>
+            </div>
           </div>
 
           <div className="flex items-center gap-2">
@@ -222,7 +331,7 @@ export function ServicesManager({ services }: ServicesManagerProps) {
               className="w-4 h-4 accent-zinc-950"
             />
             <label htmlFor="svc-active" className="text-sm text-zinc-800">
-              Show on public website
+              Published in Firestore (Visible on Overview &amp; Collections pages)
             </label>
           </div>
 
@@ -232,7 +341,7 @@ export function ServicesManager({ services }: ServicesManagerProps) {
               disabled={isSubmitting}
               className="px-4 py-2 text-sm font-medium bg-zinc-950 text-white hover:bg-zinc-800 disabled:opacity-50 cursor-pointer"
             >
-              {isSubmitting ? 'Saving...' : editingId ? 'Save Changes' : 'Add Service'}
+              {isSubmitting ? 'Syncing to Firestore...' : editingId ? 'Save to Firestore' : 'Add to Firestore'}
             </button>
             <button
               type="button"
@@ -247,7 +356,9 @@ export function ServicesManager({ services }: ServicesManagerProps) {
 
       {services.length === 0 ? (
         <div className="bg-white border border-zinc-200 p-8 text-center">
-          <p className="text-sm text-zinc-600">No services saved in Firestore yet.</p>
+          <p className="text-sm text-zinc-600">
+            No collections in Firestore yet. Click &ldquo;Sync Starter Content to Firestore&rdquo; above or add a new collection system.
+          </p>
         </div>
       ) : (
         <div className="bg-white border border-zinc-200 divide-y divide-zinc-200">
@@ -256,17 +367,40 @@ export function ServicesManager({ services }: ServicesManagerProps) {
               key={service.id}
               className="p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
             >
-              <div className="min-w-0">
-                <h3 className="font-display text-sm font-semibold text-zinc-950">
-                  {service.title}
-                </h3>
-                <p className="mt-0.5 text-xs text-zinc-500 tabular-nums">
-                  Order {service.sortOrder} · {service.active ? 'Visible' : 'Hidden'}
-                </p>
-                <p className="mt-1 text-xs text-zinc-600">{service.description}</p>
+              <div className="flex items-start gap-4 min-w-0">
+                <div className="w-24 h-16 shrink-0 bg-zinc-100 border border-zinc-200 overflow-hidden">
+                  <SafeImage
+                    src={service.imageUrl}
+                    alt={service.title}
+                    fallbackTitle={service.title}
+                    className="w-full h-full object-cover"
+                  />
+                </div>
+                <div className="min-w-0">
+                  <h3 className="font-display text-sm font-semibold text-zinc-950">
+                    {service.title}
+                  </h3>
+                  <p className="mt-0.5 text-xs text-zinc-500 tabular-nums">
+                    Order {service.sortOrder} · {service.categoryTag} ·{' '}
+                    {service.active ? 'Published' : 'Hidden'}
+                  </p>
+                  <p className="mt-0.5 text-[11px] text-emerald-800">
+                    {service.idealSpaces}
+                  </p>
+                  <p className="mt-1 text-xs text-zinc-600 line-clamp-2">
+                    {service.description}
+                  </p>
+                </div>
               </div>
 
-              <div className="flex items-center gap-2 shrink-0">
+              <div className="flex flex-wrap items-center gap-2 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => handleToggleActive(service)}
+                  className="px-3 py-1.5 text-xs font-medium border border-zinc-200 text-zinc-700 hover:bg-zinc-50 cursor-pointer"
+                >
+                  {service.active ? 'Hide' : 'Publish'}
+                </button>
                 <button
                   type="button"
                   onClick={() => openEdit(service)}

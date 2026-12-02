@@ -1,12 +1,11 @@
 'use client';
 
 import { useState } from 'react';
-import Link from 'next/link';
 import {
   signInWithEmailAndPassword,
   signInWithPopup,
 } from 'firebase/auth';
-import { ArrowLeft, LogIn } from 'lucide-react';
+import { LogIn } from 'lucide-react';
 import { auth, googleProvider } from '@/lib/firebase';
 
 export function AdminLogin() {
@@ -71,15 +70,7 @@ export function AdminLogin() {
   return (
     <div className="min-h-screen bg-[#f8f7f4] text-[#111310] flex flex-col justify-between px-5 py-10">
       <div className="max-w-md w-full mx-auto">
-        <Link
-          href="/"
-          className="inline-flex items-center gap-2 text-xs font-medium text-[#52564e] hover:text-[#111310] transition-colors"
-        >
-          <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
-          <span>Back to Website</span>
-        </Link>
-
-        <div className="mt-8 bg-white border border-[#20211F]/12 p-7 sm:p-9">
+        <div className="mt-4 bg-white border border-[#20211F]/12 p-7 sm:p-9">
           <p className="text-xs font-bold uppercase tracking-[0.1em] text-[#B58B5B] mb-2">
             Floormaster · Admin Portal
           </p>

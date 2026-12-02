@@ -50,37 +50,103 @@ const SERVICES_COLLECTION = 'services';
 const TESTIMONIALS_COLLECTION = 'testimonials';
 const FAQS_COLLECTION = 'faqs';
 
-function mapSiteSettings(data: Record<string, unknown>): SiteSettings {
-  const rawBusinessName = String(
-    data.businessName ?? DEFAULT_SITE_SETTINGS.businessName
-  ).trim();
-  const businessName =
-    rawBusinessName.toLowerCase() === 'master flooring & constructions' || !rawBusinessName
-      ? DEFAULT_SITE_SETTINGS.businessName
-      : rawBusinessName;
+function strOrDefault(value: unknown, fallback: string): string {
+  const s = typeof value === 'string' ? value.trim() : '';
+  return s.length > 0 ? s : fallback;
+}
 
-  const normalizeBrandCopy = (value: string): string =>
-    value.replace(/Master Flooring\s*&\s*Constructions/gi, DEFAULT_SITE_SETTINGS.businessName);
+function mapSiteSettings(data: Record<string, unknown>): SiteSettings {
+  const primaryHeroImageUrl = strOrDefault(
+    data.heroImageUrl,
+    DEFAULT_SITE_SETTINGS.heroImageUrl
+  );
+
+  const parsedHeroImageUrls = Array.isArray(data.heroImageUrls)
+    ? data.heroImageUrls
+        .map((item) => (typeof item === 'string' ? item.trim() : ''))
+        .filter(Boolean)
+    : [];
+
+  const heroImageUrls =
+    parsedHeroImageUrls.length > 0
+      ? parsedHeroImageUrls
+      : data.heroImageUrl
+        ? [primaryHeroImageUrl]
+        : DEFAULT_SITE_SETTINGS.heroImageUrls;
 
   return {
-    businessName,
-    ownerName: String(data.ownerName ?? DEFAULT_SITE_SETTINGS.ownerName),
-    heroHeadline: String(data.heroHeadline ?? DEFAULT_SITE_SETTINGS.heroHeadline),
-    heroSubheadline: String(data.heroSubheadline ?? DEFAULT_SITE_SETTINGS.heroSubheadline),
-    heroImageUrl: String(data.heroImageUrl ?? DEFAULT_SITE_SETTINGS.heroImageUrl),
-    aboutHeadline: String(data.aboutHeadline ?? DEFAULT_SITE_SETTINGS.aboutHeadline),
-    aboutDescription: normalizeBrandCopy(
-      String(data.aboutDescription ?? DEFAULT_SITE_SETTINGS.aboutDescription)
+    businessName: strOrDefault(data.businessName, DEFAULT_SITE_SETTINGS.businessName),
+    ownerName: strOrDefault(data.ownerName, DEFAULT_SITE_SETTINGS.ownerName),
+    heroEyebrow: strOrDefault(data.heroEyebrow, DEFAULT_SITE_SETTINGS.heroEyebrow),
+    heroHeadline: strOrDefault(data.heroHeadline, DEFAULT_SITE_SETTINGS.heroHeadline),
+    heroSubheadline: strOrDefault(data.heroSubheadline, DEFAULT_SITE_SETTINGS.heroSubheadline),
+    heroImageUrl: heroImageUrls[0] ?? primaryHeroImageUrl,
+    heroImageUrls,
+    crossSub1Tag: strOrDefault(data.crossSub1Tag, DEFAULT_SITE_SETTINGS.crossSub1Tag),
+    crossSub1Title: strOrDefault(data.crossSub1Title, DEFAULT_SITE_SETTINGS.crossSub1Title),
+    crossSub1Description: strOrDefault(
+      data.crossSub1Description,
+      DEFAULT_SITE_SETTINGS.crossSub1Description
     ),
-    phoneNumber: String(data.phoneNumber ?? DEFAULT_SITE_SETTINGS.phoneNumber),
-    whatsappNumber: String(data.whatsappNumber ?? DEFAULT_SITE_SETTINGS.whatsappNumber),
-    whatsappDefaultMessage: normalizeBrandCopy(
-      String(data.whatsappDefaultMessage ?? DEFAULT_SITE_SETTINGS.whatsappDefaultMessage)
+    crossSub2Tag: strOrDefault(data.crossSub2Tag, DEFAULT_SITE_SETTINGS.crossSub2Tag),
+    crossSub2Title: strOrDefault(data.crossSub2Title, DEFAULT_SITE_SETTINGS.crossSub2Title),
+    crossSub2Description: strOrDefault(
+      data.crossSub2Description,
+      DEFAULT_SITE_SETTINGS.crossSub2Description
     ),
-    email: String(data.email ?? ''),
-    address: String(data.address ?? DEFAULT_SITE_SETTINGS.address),
-    workingHours: String(data.workingHours ?? DEFAULT_SITE_SETTINGS.workingHours),
-    serviceArea: String(data.serviceArea ?? DEFAULT_SITE_SETTINGS.serviceArea),
+    crossSub3Tag: strOrDefault(data.crossSub3Tag, DEFAULT_SITE_SETTINGS.crossSub3Tag),
+    crossSub3Title: strOrDefault(data.crossSub3Title, DEFAULT_SITE_SETTINGS.crossSub3Title),
+    crossSub3Description: strOrDefault(
+      data.crossSub3Description,
+      DEFAULT_SITE_SETTINGS.crossSub3Description
+    ),
+    collectionsHeadline: strOrDefault(
+      data.collectionsHeadline,
+      DEFAULT_SITE_SETTINGS.collectionsHeadline
+    ),
+    collectionsSubtitle: strOrDefault(
+      data.collectionsSubtitle,
+      DEFAULT_SITE_SETTINGS.collectionsSubtitle
+    ),
+    portfolioHeadline: strOrDefault(
+      data.portfolioHeadline,
+      DEFAULT_SITE_SETTINGS.portfolioHeadline
+    ),
+    portfolioSubtitle: strOrDefault(
+      data.portfolioSubtitle,
+      DEFAULT_SITE_SETTINGS.portfolioSubtitle
+    ),
+    consultationHeadline: strOrDefault(
+      data.consultationHeadline,
+      DEFAULT_SITE_SETTINGS.consultationHeadline
+    ),
+    consultationDescription: strOrDefault(
+      data.consultationDescription,
+      DEFAULT_SITE_SETTINGS.consultationDescription
+    ),
+    consultationImageUrl: strOrDefault(
+      data.consultationImageUrl,
+      DEFAULT_SITE_SETTINGS.consultationImageUrl
+    ),
+    consultationBadge: strOrDefault(
+      data.consultationBadge,
+      DEFAULT_SITE_SETTINGS.consultationBadge
+    ),
+    aboutHeadline: strOrDefault(data.aboutHeadline, DEFAULT_SITE_SETTINGS.aboutHeadline),
+    aboutDescription: strOrDefault(
+      data.aboutDescription,
+      DEFAULT_SITE_SETTINGS.aboutDescription
+    ),
+    phoneNumber: strOrDefault(data.phoneNumber, DEFAULT_SITE_SETTINGS.phoneNumber),
+    whatsappNumber: strOrDefault(data.whatsappNumber, DEFAULT_SITE_SETTINGS.whatsappNumber),
+    whatsappDefaultMessage: strOrDefault(
+      data.whatsappDefaultMessage,
+      DEFAULT_SITE_SETTINGS.whatsappDefaultMessage
+    ),
+    email: typeof data.email === 'string' ? data.email.trim() : '',
+    address: strOrDefault(data.address, DEFAULT_SITE_SETTINGS.address),
+    workingHours: strOrDefault(data.workingHours, DEFAULT_SITE_SETTINGS.workingHours),
+    serviceArea: strOrDefault(data.serviceArea, DEFAULT_SITE_SETTINGS.serviceArea),
   };
 }
 
@@ -92,17 +158,34 @@ function mapProject(id: string, data: Record<string, unknown>): Project {
     location: String(data.location ?? ''),
     year: String(data.year ?? '2026'),
     description: String(data.description ?? ''),
-    imageUrl: String(data.imageUrl ?? '/images/hero-construction.jpg'),
+    imageUrl: strOrDefault(data.imageUrl, '/images/hero-construction.jpg'),
     published: Boolean(data.published),
     sortOrder: typeof data.sortOrder === 'number' ? data.sortOrder : 0,
   };
 }
 
 function mapService(id: string, data: Record<string, unknown>): ServiceItem {
+  const rawTitle = String(data.title ?? '');
+  const matchedDefault = DEFAULT_SERVICES.find(
+    (s) => s.id === id || s.title.toLowerCase().trim() === rawTitle.toLowerCase().trim()
+  );
+
   return {
     id,
-    title: String(data.title ?? ''),
+    title: rawTitle,
+    categoryTag: strOrDefault(
+      data.categoryTag,
+      matchedDefault?.categoryTag ?? 'Architectural Flooring System'
+    ),
+    idealSpaces: strOrDefault(
+      data.idealSpaces,
+      matchedDefault?.idealSpaces ?? 'Residential · Commercial · Hospitality'
+    ),
     description: String(data.description ?? ''),
+    imageUrl: strOrDefault(
+      data.imageUrl,
+      matchedDefault?.imageUrl ?? '/images/hero-architectural-floor.jpg'
+    ),
     sortOrder: typeof data.sortOrder === 'number' ? data.sortOrder : 0,
     active: Boolean(data.active),
   };
@@ -554,7 +637,10 @@ export async function seedDefaultSiteContent(): Promise<void> {
     for (const service of DEFAULT_SERVICES) {
       batch.set(doc(db, SERVICES_COLLECTION, service.id), {
         title: service.title,
+        categoryTag: service.categoryTag,
+        idealSpaces: service.idealSpaces,
         description: service.description,
+        imageUrl: service.imageUrl,
         sortOrder: service.sortOrder,
         active: service.active,
         createdAt: serverTimestamp(),
@@ -591,4 +677,3 @@ export async function seedDefaultSiteContent(): Promise<void> {
     handleFirestoreError(error, OperationType.WRITE, 'batch-seed');
   }
 }
-

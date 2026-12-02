@@ -1,10 +1,15 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
-import { ArrowRight, ArrowUpRight, MessageCircle, Phone, Search, X } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { ArrowRight, ArrowUpRight, MessageCircle, Phone, X } from 'lucide-react';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { useGSAP } from '@gsap/react';
 import type { Project, SiteSettings } from '@/lib/types';
-import { buildTelUrl, buildWhatsAppUrl, searchProjects } from '@/lib/validation';
+import { buildTelUrl, buildWhatsAppUrl } from '@/lib/validation';
 import { SafeImage } from '@/components/SafeImage';
+
+gsap.registerPlugin(ScrollTrigger);
 
 interface GallerySectionProps {
   projects: Project[];
@@ -13,39 +18,83 @@ interface GallerySectionProps {
   onOpenInquiry?: (topic?: string) => void;
 }
 
-const SHOWCASE_CATEGORIES = [
-  'All',
-  'Residential',
-  'Commercial',
-  'Industrial',
-  'Decorative Flooring',
-  'Concrete Polishing',
-];
-
 export function GallerySection({
   projects,
   settings,
   isLoading,
-  onOpenInquiry,
 }: GallerySectionProps) {
-  const [selectedCategory, setSelectedCategory] = useState<string>('All');
-  const [searchQuery, setSearchQuery] = useState<string>('');
-  const [showAll, setShowAll] = useState<boolean>(false);
+  const sectionRef = useRef<HTMLElement>(null);
   const [activeProject, setActiveProject] = useState<Project | null>(null);
 
-  const categories = useMemo(() => {
-    const dynamic = Array.from(new Set(projects.map((p) => p.category)));
-    const combined = Array.from(new Set([...SHOWCASE_CATEGORIES, ...dynamic]));
-    return combined;
-  }, [projects]);
+  const visibleProjects = projects;
 
-  const activeCategory = categories.includes(selectedCategory) ? selectedCategory : 'All';
-  const filteredProjects = useMemo(
-    () => searchProjects(projects, activeCategory, searchQuery),
-    [projects, activeCategory, searchQuery]
+  useGSAP(
+    () => {
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+      const cards = gsap.utils.toArray<HTMLElement>('.gsap-gallery-plate');
+      cards.forEach((card, i) => {
+        gsap.fromTo(
+          card,
+          {
+            y: 150,
+            rotationX: 60,
+            rotationY: i % 2 === 0 ? -24 : 24,
+            rotationZ: i % 2 === 0 ? -7 : 7,
+            skewX: i % 2 === 0 ? 10 : -10,
+            scale: 0.68,
+            opacity: 0,
+            transformPerspective: 1100,
+          },
+          {
+            y: 0,
+            rotationX: 0,
+            rotationY: 0,
+            rotationZ: 0,
+            skewX: 0,
+            scale: 1,
+            opacity: 1,
+            duration: 1.4,
+            ease: 'elastic.out(1.05, 0.58)',
+            scrollTrigger: {
+              trigger: card,
+              start: 'top 86%',
+              toggleActions: 'play none none reverse',
+            },
+          }
+        );
+      });
+    },
+    { scope: sectionRef, dependencies: [visibleProjects.length] }
   );
 
-  const visibleProjects = showAll ? filteredProjects : filteredProjects.slice(0, 6);
+  const handlePlateMove = (e: React.MouseEvent<HTMLElement>) => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const rect = e.currentTarget.getBoundingClientRect();
+    const nx = (e.clientX - rect.left) / rect.width - 0.5;
+    const ny = (e.clientY - rect.top) / rect.height - 0.5;
+
+    gsap.to(e.currentTarget, {
+      rotationY: nx * 18,
+      rotationX: -ny * 16,
+      skewX: nx * 5,
+      transformPerspective: 1000,
+      duration: 0.45,
+      ease: 'power2.out',
+      overwrite: 'auto',
+    });
+  };
+
+  const handlePlateLeave = (e: React.MouseEvent<HTMLElement>) => {
+    gsap.to(e.currentTarget, {
+      rotationY: 0,
+      rotationX: 0,
+      skewX: 0,
+      duration: 1.15,
+      ease: 'elastic.out(1.15, 0.45)',
+      overwrite: 'auto',
+    });
+  };
 
   useEffect(() => {
     if (!activeProject) return;
@@ -60,247 +109,262 @@ export function GallerySection({
 
   return (
     <section
+      ref={sectionRef}
       id="projects"
       aria-labelledby="projects-heading"
-      className="py-20 md:py-28 bg-[#F7F6F2] text-[#20211F] border-b border-[#20211F]/10"
+      className="py-20 md:py-28 bg-[#F2F9F5] text-[#0F2C59] overflow-hidden"
     >
-      <div className="w-[min(1280px,calc(100%-32px))] md:w-[min(1280px,calc(100%-56px))] mx-auto">
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
-          <div>
-            <p className="text-xs font-bold tracking-[0.14em] uppercase text-[#B58B5B] mb-3">
-              PORTFOLIO &amp; MATERIAL FINISHES
-            </p>
-            <h2
-              id="projects-heading"
-              className="bc-display text-[clamp(2rem,3.6vw,3.1rem)] text-[#20211F] text-balance"
-            >
-              Craftsmanship You Can See.
-            </h2>
-          </div>
-          <p className="max-w-[380px] text-sm md:text-[15px] text-[#77766F] leading-[1.65]">
-            Explore flooring transformations and completed work across residential villas, commercial spaces, and industrial facilities.
-          </p>
-        </div>
-
-        {/* Interactive Filter Tabs & Search */}
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-10 pb-6 border-b border-[#20211F]/10">
-          <div
-            role="tablist"
-            aria-label="Filter flooring showcase by category"
-            className="flex flex-wrap items-center gap-1.5"
+      <div className="w-[min(1400px,calc(100%-32px))] md:w-[min(1400px,calc(100%-64px))] mx-auto">
+        {/* Editorial Portfolio Header on Soft Leaf-Tinted White */}
+        <div>
+          <h2
+            id="projects-heading"
+            className="bc-display text-[clamp(2.5rem,4.5vw,4.25rem)] text-[#0F2C59] font-normal text-balance"
           >
-            {categories.map((category) => {
-              const isSelected = activeCategory === category;
-              const label = category === 'All' ? 'All Finishes' : category;
-              return (
-                <button
-                  key={category}
-                  type="button"
-                  role="tab"
-                  aria-selected={isSelected}
-                  onClick={() => setSelectedCategory(category)}
-                  className={`px-4 py-2 text-xs font-semibold tracking-[0.04em] transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                    isSelected
-                      ? 'bg-[#20211F] text-[#F7F6F2]'
-                      : 'bg-[#D8D0C3]/45 text-[#20211F] hover:bg-[#D8D0C3]'
-                  }`}
-                >
-                  {label}
-                </button>
-              );
-            })}
-          </div>
-
-          <div className="relative w-full lg:w-[270px] shrink-0">
-            <Search
-              aria-hidden="true"
-              className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#77766F]"
-            />
-            <input
-              type="search"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              aria-label="Search flooring finishes by title or category"
-              placeholder="Search finish or category..."
-              className="w-full border border-[#20211F]/15 bg-white pl-9 pr-8 py-2 text-xs text-[#20211F] placeholder:text-[#77766F] focus:border-[#B58B5B] focus:outline-none"
-            />
-            {searchQuery && (
-              <button
-                type="button"
-                onClick={() => setSearchQuery('')}
-                aria-label="Clear project search"
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-[#77766F] hover:text-[#20211F] cursor-pointer"
-              >
-                <X className="w-3.5 h-3.5" aria-hidden="true" />
-              </button>
-            )}
-          </div>
+            {settings.portfolioHeadline || 'Curated installations across Sri Lanka.'}
+          </h2>
         </div>
 
+        {/* Borderless Editorial Gallery Grid */}
         {isLoading ? (
-          <div className="grid grid-cols-1 md:grid-cols-12 gap-6">
-            <div className="md:col-span-8 aspect-[16/10] bg-[#D8D0C3]/50 animate-pulse" />
-            <div className="md:col-span-4 aspect-[3/4] bg-[#D8D0C3]/50 animate-pulse" />
+          <div className="mt-10 grid grid-cols-1 md:grid-cols-2 gap-8">
+            <div className="aspect-[16/10] rounded-3xl bg-[#EFF6FF] animate-pulse" />
+            <div className="aspect-[16/10] rounded-3xl bg-[#EFF6FF] animate-pulse" />
           </div>
         ) : visibleProjects.length === 0 ? (
-          <div className="border border-[#20211F]/12 bg-white p-12 text-center">
-            <p className="text-sm text-[#77766F]">
-              {searchQuery.trim()
-                ? `No flooring showcases match "${searchQuery.trim()}".`
-                : 'No showcases listed in this category yet.'}
+          <div className="mt-10 rounded-3xl bg-[#EFF6FF] p-12 text-center">
+            <p className="text-base text-[#475569]">
+              No works listed in this collection yet.
             </p>
           </div>
         ) : (
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div className="mt-10 grid grid-cols-1 lg:grid-cols-12 gap-8">
             {visibleProjects.map((project, index) => {
-              // Alternate landscape (8 cols) and vertical architectural crops (4 cols)
-              const rowPairIndex = Math.floor(index / 2);
-              const isFirstInPair = index % 2 === 0;
-              const isWide =
-                visibleProjects.length === 1
-                  ? true
-                  : rowPairIndex % 2 === 0
-                    ? isFirstInPair
-                    : !isFirstInPair;
+              const isFeaturedWide = index === 0 && visibleProjects.length >= 3;
+              const colSpan = isFeaturedWide ? 'lg:col-span-12' : 'lg:col-span-6';
+              const plateNumber = `0${index + 1}`;
 
               return (
                 <article
                   key={project.id}
-                  className={`${
-                    visibleProjects.length === 1
-                      ? 'lg:col-span-12'
-                      : isWide
-                        ? 'lg:col-span-8'
-                        : 'lg:col-span-4'
-                  } group relative min-h-[380px] md:min-h-[460px] overflow-hidden bg-[#20211F]`}
+                  onMouseMove={handlePlateMove}
+                  onMouseLeave={handlePlateLeave}
+                  className={`gsap-gallery-plate ${colSpan} group rounded-3xl ${
+                    isFeaturedWide
+                      ? 'bg-transparent text-[#0F2C59]'
+                      : 'bg-[#EFF6FF] text-[#0F2C59] hover:bg-[#E2EEFF]'
+                  } p-5 sm:p-7 flex flex-col justify-between transition-colors will-change-transform`}
                 >
-                  <button
-                    type="button"
-                    onClick={() => setActiveProject(project)}
-                    aria-label={`Inspect ${project.title}`}
-                    className="block w-full h-full text-left focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#B58B5B] cursor-pointer"
-                  >
-                    <SafeImage
-                      src={project.imageUrl}
-                      alt={`${project.title} — ${project.category}`}
-                      fallbackTitle={project.title}
-                      className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
-                    />
+                  {isFeaturedWide ? (
+                    /* Featured Full-Width Transparent Spread */
+                    <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-center">
+                      <button
+                        type="button"
+                        onClick={() => setActiveProject(project)}
+                        aria-label={`Inspect ${project.title}`}
+                        className="lg:col-span-7 relative aspect-[16/10] w-full rounded-2xl overflow-hidden bg-[#163D7A] text-left cursor-pointer"
+                      >
+                        <SafeImage
+                          src={project.imageUrl}
+                          alt={`${project.title} — ${project.category}`}
+                          fallbackTitle={project.title}
+                          className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-[1.03]"
+                        />
+                        <span className="absolute top-4 left-4 rounded-full bg-[#1E6F43] text-white px-4 py-1.5 text-xs sm:text-sm font-normal">
+                          Plate {plateNumber} · Featured Commission
+                        </span>
+                      </button>
 
-                    {/* Measured bottom scrim for legibility */}
-                    <div
-                      aria-hidden="true"
-                      className="absolute inset-0 bg-gradient-to-t from-[#20211F]/90 via-[#20211F]/35 to-transparent"
-                    />
+                      <div className="lg:col-span-5 px-2 py-2 flex flex-col justify-between">
+                        <div>
+                          <div className="flex flex-wrap items-center gap-2 text-xs sm:text-sm text-[#475569]">
+                            <span className="text-[#1E6F43]">{project.category}</span>
+                            {project.location && (
+                              <>
+                                <span aria-hidden="true">·</span>
+                                <span>{project.location}</span>
+                              </>
+                            )}
+                            {project.year && (
+                              <>
+                                <span aria-hidden="true">·</span>
+                                <span className="tabular-nums">{project.year}</span>
+                              </>
+                            )}
+                          </div>
 
-                    <div className="absolute z-10 inset-x-0 bottom-0 p-6 sm:p-8 flex items-end justify-between gap-4">
-                      <div>
-                        <div className="flex flex-wrap items-center gap-2 text-xs font-medium text-[#D8D0C3]">
-                          <span className="text-[#B58B5B] font-semibold uppercase tracking-[0.08em]">
-                            {project.category}
-                          </span>
-                          {project.location && (
-                            <>
-                              <span aria-hidden="true">·</span>
-                              <span>{project.location}</span>
-                            </>
-                          )}
+                          <h3 className="mt-3 bc-display text-3xl sm:text-4xl lg:text-5xl text-[#0F2C59] font-normal">
+                            <button
+                              type="button"
+                              onClick={() => setActiveProject(project)}
+                              className="text-left hover:text-[#1E6F43] transition-colors cursor-pointer"
+                            >
+                              {project.title}
+                            </button>
+                          </h3>
+
+                          <p className="mt-4 text-base md:text-lg leading-[1.75] text-[#334155] font-normal">
+                            {project.description}
+                          </p>
                         </div>
-                        <h3 className="mt-1.5 font-display text-xl sm:text-2xl font-bold tracking-tight text-[#F7F6F2]">
-                          {project.title}
-                        </h3>
+
+                        <div className="mt-8 flex flex-wrap items-center gap-3.5">
+                          <button
+                            type="button"
+                            onClick={() => setActiveProject(project)}
+                            className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#1E6F43] hover:bg-[#165834] text-white text-sm font-normal transition-colors cursor-pointer"
+                          >
+                            <span>Read Project Notes</span>
+                            <ArrowUpRight className="w-4 h-4 text-white" aria-hidden="true" />
+                          </button>
+
+                          <a
+                            href={buildWhatsAppUrl(
+                              settings.whatsappNumber,
+                              `Hello Floor Master, I admired "${project.title}" and would like a consultation for a similar floor installation.`
+                            )}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-2 px-5 py-3 rounded-full bg-white text-[#0F2C59] hover:bg-[#EFF6FF] text-sm transition-colors"
+                          >
+                            <MessageCircle className="w-4 h-4 text-[#1E6F43]" aria-hidden="true" />
+                            <span>Inquire Similar Finish</span>
+                          </a>
+                        </div>
+                      </div>
+                    </div>
+                  ) : (
+                    /* Standard Soft Blue-White Plate Card */
+                    <>
+                      <div>
+                        <button
+                          type="button"
+                          onClick={() => setActiveProject(project)}
+                          aria-label={`Inspect ${project.title}`}
+                          className="relative block aspect-[16/10] w-full rounded-2xl overflow-hidden bg-[#0F2C59] text-left cursor-pointer"
+                        >
+                          <SafeImage
+                            src={project.imageUrl}
+                            alt={`${project.title} — ${project.category}`}
+                            fallbackTitle={project.title}
+                            className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-[1.03]"
+                          />
+                          <span className="absolute bottom-3 right-3 grid w-10 h-10 rounded-full place-items-center bg-white text-[#0F2C59] group-hover:bg-[#1E6F43] group-hover:text-white transition-colors">
+                            <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
+                          </span>
+                        </button>
+
+                        <div className="pt-6 px-1">
+                          <div className="flex flex-wrap items-center gap-2 text-xs sm:text-sm text-[#475569]">
+                            <span className="text-[#1E6F43]">{project.category}</span>
+                            {project.location && (
+                              <>
+                                <span aria-hidden="true">·</span>
+                                <span>{project.location}</span>
+                              </>
+                            )}
+                            {project.year && (
+                              <>
+                                <span aria-hidden="true">·</span>
+                                <span className="tabular-nums">{project.year}</span>
+                              </>
+                            )}
+                          </div>
+
+                          <h3 className="mt-2 font-display text-2xl sm:text-3xl font-normal text-[#0F2C59]">
+                            <button
+                              type="button"
+                              onClick={() => setActiveProject(project)}
+                              className="text-left hover:text-[#1E6F43] transition-colors cursor-pointer"
+                            >
+                              {project.title}
+                            </button>
+                          </h3>
+                          <p className="mt-2.5 text-base leading-[1.7] text-[#334155] font-normal">
+                            {project.description}
+                          </p>
+                        </div>
                       </div>
 
-                      <span className="grid w-10 h-10 shrink-0 place-items-center bg-[#20211F]/80 border border-white/20 text-[#F7F6F2] group-hover:bg-[#B58B5B] group-hover:border-[#B58B5B] group-hover:text-[#20211F] transition-colors">
-                        <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
-                      </span>
-                    </div>
-                  </button>
+                      <div className="mt-6 pt-4 px-1 flex items-center justify-between gap-2">
+                        <button
+                          type="button"
+                          onClick={() => setActiveProject(project)}
+                          className="inline-flex items-center gap-1.5 text-sm font-normal text-[#1E6F43] hover:text-[#0F2C59] transition-colors cursor-pointer"
+                        >
+                          <span>View Plate Details</span>
+                          <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                        </button>
+
+                        <a
+                          href={buildWhatsAppUrl(
+                            settings.whatsappNumber,
+                            `Hello Floor Master, I saw "${project.title}" and would like a quotation for a similar floor finish.`
+                          )}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1.5 text-sm font-normal text-[#0F2C59] hover:text-[#1E6F43] transition-colors"
+                        >
+                          <MessageCircle className="w-4 h-4 text-[#1E6F43]" aria-hidden="true" />
+                          <span>Inquire</span>
+                        </a>
+                      </div>
+                    </>
+                  )}
                 </article>
               );
             })}
           </div>
         )}
 
-        {/* VIEW ALL PROJECTS / REQUEST SPECIFICATION BAR */}
-        <div className="mt-12 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 pt-6 border-t border-[#20211F]/10">
-          <p className="text-xs text-[#77766F]">
-            Showing {visibleProjects.length} of {filteredProjects.length} architectural flooring showcases
-          </p>
-
-          <div className="flex flex-wrap items-center gap-3">
-            {filteredProjects.length > 6 && !showAll ? (
-              <button
-                type="button"
-                onClick={() => setShowAll(true)}
-                className="inline-flex min-h-[46px] items-center justify-center gap-2.5 px-6 py-3 bg-[#20211F] hover:bg-[#292A27] text-[#F7F6F2] text-xs font-bold tracking-[0.08em] uppercase transition-colors cursor-pointer"
-              >
-                <span>VIEW ALL PROJECTS</span>
-                <ArrowRight className="w-4 h-4 text-[#B58B5B]" aria-hidden="true" />
-              </button>
-            ) : (
-              <button
-                type="button"
-                onClick={() => {
-                  if (selectedCategory !== 'All' || searchQuery) {
-                    setSelectedCategory('All');
-                    setSearchQuery('');
-                  } else if (onOpenInquiry) {
-                    onOpenInquiry('Custom Flooring Project');
-                  }
-                }}
-                className="inline-flex min-h-[46px] items-center justify-center gap-2.5 px-6 py-3 bg-[#20211F] hover:bg-[#292A27] text-[#F7F6F2] text-xs font-bold tracking-[0.08em] uppercase transition-colors cursor-pointer"
-              >
-                <span>VIEW ALL PROJECTS</span>
-                <ArrowRight className="w-4 h-4 text-[#B58B5B]" aria-hidden="true" />
-              </button>
-            )}
-          </div>
-        </div>
       </div>
 
-      {/* Lightbox Detail Modal */}
+      {/* Curved Borderless Editorial Lightbox Modal */}
       {activeProject && (
         <div
           role="dialog"
           aria-modal="true"
           aria-labelledby="lightbox-project-title"
-          className="fixed inset-0 z-50 bg-[#20211F]/75 backdrop-blur-xs flex items-center justify-center p-4 sm:p-6"
+          className="fixed inset-0 z-50 bg-[#0F2C59]/75 backdrop-blur-sm flex items-center justify-center p-4 sm:p-6"
           onClick={() => setActiveProject(null)}
         >
           <div
-            className="relative bg-[#F7F6F2] text-[#20211F] max-w-3xl w-full max-h-[90vh] overflow-y-auto border border-[#20211F]/20 p-6 sm:p-8"
+            className="relative rounded-3xl bg-white text-[#0F2C59] max-w-3xl w-full max-h-[90vh] overflow-y-auto p-6 sm:p-9 shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
             <button
               type="button"
               onClick={() => setActiveProject(null)}
               aria-label="Close project details"
-              className="absolute top-5 right-5 grid w-9 h-9 place-items-center border border-[#20211F]/20 text-[#20211F] hover:bg-[#20211F] hover:text-[#F7F6F2] transition-colors cursor-pointer"
+              className="absolute top-6 right-6 grid w-10 h-10 rounded-full place-items-center bg-[#EFF6FF] text-[#0F2C59] hover:bg-[#1E6F43] hover:text-white transition-colors cursor-pointer"
             >
               <X className="w-4 h-4" aria-hidden="true" />
             </button>
 
-            <div className="flex flex-wrap items-center gap-2 text-xs text-[#77766F] pr-12">
-              <span className="font-bold uppercase tracking-[0.08em] text-[#B58B5B]">
-                {activeProject.category}
-              </span>
+            <div className="flex flex-wrap items-center gap-2 text-xs sm:text-sm text-[#475569] pr-12">
+              <span className="text-[#1E6F43]">{activeProject.category}</span>
               {activeProject.location && (
                 <>
                   <span aria-hidden="true">·</span>
                   <span>{activeProject.location}</span>
                 </>
               )}
+              {activeProject.year && (
+                <>
+                  <span aria-hidden="true">·</span>
+                  <span className="tabular-nums">{activeProject.year}</span>
+                </>
+              )}
             </div>
 
             <h3
               id="lightbox-project-title"
-              className="mt-1.5 bc-display text-2xl sm:text-3xl text-[#20211F] pr-12"
+              className="mt-2 bc-display text-3xl sm:text-4xl lg:text-5xl text-[#0F2C59] font-normal pr-12"
             >
               {activeProject.title}
             </h3>
 
-            <div className="mt-5 aspect-[16/10] w-full overflow-hidden border border-[#20211F]/12 bg-[#D8D0C3]">
+            <div className="mt-5 aspect-[16/10] w-full rounded-2xl overflow-hidden bg-[#0F2C59]">
               <SafeImage
                 src={activeProject.imageUrl}
                 alt={activeProject.title}
@@ -309,29 +373,29 @@ export function GallerySection({
               />
             </div>
 
-            <p className="mt-5 text-[15px] leading-relaxed text-[#20211F]">
+            <p className="mt-5 text-base md:text-lg leading-[1.75] text-[#334155] font-normal">
               {activeProject.description}
             </p>
 
-            <div className="mt-6 pt-5 border-t border-[#20211F]/12 flex flex-wrap items-center gap-3">
+            <div className="mt-7 flex flex-wrap items-center gap-3.5">
               <a
                 href={buildWhatsAppUrl(
                   settings.whatsappNumber,
-                  `Hello ${settings.businessName}, I reviewed "${activeProject.title}" on your website and would like to request a quote for a similar floor finish.`
+                  `Hello Floor Master, I reviewed "${activeProject.title}" on your website and would like to request a quote for a similar floor finish.`
                 )}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex min-h-[44px] items-center gap-2 px-5 py-2.5 bg-[#B58B5B] hover:bg-[#a1784a] text-[#20211F] text-xs font-bold tracking-[0.06em] uppercase transition-colors whitespace-nowrap"
+                className="inline-flex items-center gap-2 px-6 py-3.5 rounded-full bg-[#1E6F43] hover:bg-[#165834] text-white text-sm font-normal transition-colors whitespace-nowrap"
               >
-                <MessageCircle className="w-4 h-4" aria-hidden="true" />
+                <MessageCircle className="w-4 h-4 text-white" aria-hidden="true" />
                 <span>Inquire on WhatsApp</span>
               </a>
 
               <a
                 href={buildTelUrl(settings.phoneNumber)}
-                className="inline-flex min-h-[44px] items-center gap-2 px-5 py-2.5 border border-[#20211F]/25 hover:border-[#20211F] bg-white text-[#20211F] text-xs font-bold tracking-[0.06em] uppercase transition-colors tabular-nums whitespace-nowrap"
+                className="inline-flex items-center gap-2 px-6 py-3.5 rounded-full bg-[#0F2C59] hover:bg-[#163D7A] text-white text-sm font-normal transition-colors tabular-nums whitespace-nowrap"
               >
-                <Phone className="w-4 h-4 text-[#B58B5B]" aria-hidden="true" />
+                <Phone className="w-4 h-4 text-[#68D391]" aria-hidden="true" />
                 <span>Call {settings.phoneNumber}</span>
               </a>
             </div>

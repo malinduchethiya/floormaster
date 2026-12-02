@@ -1,42 +1,51 @@
 import type { Metadata } from 'next';
-import { DM_Sans, Manrope } from 'next/font/google';
+import { Cormorant_Garamond, JetBrains_Mono, Plus_Jakarta_Sans } from 'next/font/google';
 import './globals.css';
 
-const manrope = Manrope({
-  subsets: ['latin'],
-  weight: ['500', '600', '700', '800'],
-  variable: '--font-manrope',
-});
-
-const dmSans = DM_Sans({
+const cormorant = Cormorant_Garamond({
   subsets: ['latin'],
   weight: ['400', '500', '600'],
-  variable: '--font-dm-sans',
+  style: ['normal', 'italic'],
+  variable: '--font-display-arch',
+});
+
+const plusJakarta = Plus_Jakarta_Sans({
+  subsets: ['latin'],
+  weight: ['300', '400', '500', '600'],
+  variable: '--font-sans-arch',
+});
+
+const jetbrainsMono = JetBrains_Mono({
+  subsets: ['latin'],
+  weight: ['400', '500'],
+  variable: '--font-mono-arch',
 });
 
 export const metadata: Metadata = {
-  title: 'Floormaster — Flooring & Construction Specialists in Sri Lanka',
+  title: 'Floor Master — Architectural Flooring & Surface Craft in Sri Lanka',
   description:
-    'From premium titanium flooring to precision concrete cutting, polishing, epoxy systems, and wooden flooring, Floormaster delivers durable flooring and construction solutions across Sri Lanka.',
+    'From architectural titanium flooring to diamond concrete cutting, polishing, seamless epoxy systems, timber flooring, and waterproofing across Sri Lanka.',
   openGraph: {
-    title: 'Floormaster — Floors That Define Your Space',
+    title: 'Floor Master — Architectural Flooring & Surface Craft',
     description:
-      'From premium titanium flooring to precision concrete cutting, polishing, epoxy systems, and wooden flooring, Floormaster delivers durable flooring and construction solutions across Sri Lanka.',
+      'From architectural titanium flooring to diamond concrete cutting, polishing, seamless epoxy systems, timber flooring, and waterproofing across Sri Lanka.',
     type: 'website',
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Floormaster — Floors That Define Your Space',
+    title: 'Floor Master — Architectural Flooring & Surface Craft',
     description:
-      'From premium titanium flooring to precision concrete cutting, polishing, epoxy systems, and wooden flooring, Floormaster delivers durable flooring and construction solutions across Sri Lanka.',
+      'From architectural titanium flooring to diamond concrete cutting, polishing, seamless epoxy systems, timber flooring, and waterproofing across Sri Lanka.',
   },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${manrope.variable} ${dmSans.variable}`}>
+    <html
+      lang="en"
+      className={`${cormorant.variable} ${plusJakarta.variable} ${jetbrainsMono.variable}`}
+    >
       <body suppressHydrationWarning>{children}</body>
     </html>
   );
 }
-

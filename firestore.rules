@@ -46,6 +46,14 @@ service cloud.firestore {
         (url.matches('^https://.*') || url.matches('^/images/[a-zA-Z0-9_\\-\\.]+$'));
     }
 
+    function isOptBoundedString(data, key, minLen, maxLen) {
+      return !(key in data) || (
+        data[key] is string &&
+        data[key].size() >= minLen &&
+        data[key].size() <= maxLen
+      );
+    }
+
     // --- Validation Blueprints (Synchronized with firebase-blueprint.json) ---
     function isValidSiteSettings(data) {
       return data.keys().hasAll([
@@ -54,15 +62,47 @@ service cloud.firestore {
           'whatsappDefaultMessage', 'email', 'address', 'workingHours', 'serviceArea', 'updatedAt'
         ]) &&
         data.keys().hasOnly([
-          'businessName', 'ownerName', 'heroHeadline', 'heroSubheadline', 'heroImageUrl',
+          'businessName', 'ownerName', 'heroEyebrow', 'heroHeadline', 'heroSubheadline',
+          'heroImageUrl', 'heroImageUrls',
+          'crossSub1Tag', 'crossSub1Title', 'crossSub1Description',
+          'crossSub2Tag', 'crossSub2Title', 'crossSub2Description',
+          'crossSub3Tag', 'crossSub3Title', 'crossSub3Description',
+          'collectionsHeadline', 'collectionsSubtitle',
+          'portfolioHeadline', 'portfolioSubtitle',
+          'consultationHeadline', 'consultationDescription', 'consultationImageUrl', 'consultationBadge',
           'aboutHeadline', 'aboutDescription', 'phoneNumber', 'whatsappNumber',
           'whatsappDefaultMessage', 'email', 'address', 'workingHours', 'serviceArea', 'updatedAt'
         ]) &&
         data.businessName is string && data.businessName.size() >= 1 && data.businessName.size() <= 80 &&
         data.ownerName is string && data.ownerName.size() >= 1 && data.ownerName.size() <= 80 &&
+        isOptBoundedString(data, 'heroEyebrow', 1, 120) &&
         data.heroHeadline is string && data.heroHeadline.size() >= 1 && data.heroHeadline.size() <= 140 &&
         data.heroSubheadline is string && data.heroSubheadline.size() >= 1 && data.heroSubheadline.size() <= 320 &&
         isSafeUrl(data.heroImageUrl) &&
+        (!('heroImageUrls' in data) || (
+          data.heroImageUrls is list &&
+          data.heroImageUrls.size() > 0 &&
+          data.heroImageUrls.size() <= 10 &&
+          data.heroImageUrls[0] is string &&
+          isSafeUrl(data.heroImageUrls[0])
+        )) &&
+        isOptBoundedString(data, 'crossSub1Tag', 1, 80) &&
+        isOptBoundedString(data, 'crossSub1Title', 1, 120) &&
+        isOptBoundedString(data, 'crossSub1Description', 1, 320) &&
+        isOptBoundedString(data, 'crossSub2Tag', 1, 80) &&
+        isOptBoundedString(data, 'crossSub2Title', 1, 120) &&
+        isOptBoundedString(data, 'crossSub2Description', 1, 320) &&
+        isOptBoundedString(data, 'crossSub3Tag', 1, 80) &&
+        isOptBoundedString(data, 'crossSub3Title', 1, 120) &&
+        isOptBoundedString(data, 'crossSub3Description', 1, 320) &&
+        isOptBoundedString(data, 'collectionsHeadline', 1, 140) &&
+        isOptBoundedString(data, 'collectionsSubtitle', 1, 320) &&
+        isOptBoundedString(data, 'portfolioHeadline', 1, 140) &&
+        isOptBoundedString(data, 'portfolioSubtitle', 1, 320) &&
+        isOptBoundedString(data, 'consultationHeadline', 1, 140) &&
+        isOptBoundedString(data, 'consultationDescription', 1, 360) &&
+        (!('consultationImageUrl' in data) || isSafeUrl(data.consultationImageUrl)) &&
+        isOptBoundedString(data, 'consultationBadge', 1, 80) &&
         data.aboutHeadline is string && data.aboutHeadline.size() >= 1 && data.aboutHeadline.size() <= 120 &&
         data.aboutDescription is string && data.aboutDescription.size() >= 1 && data.aboutDescription.size() <= 1200 &&
         data.phoneNumber is string && data.phoneNumber.size() >= 5 && data.phoneNumber.size() <= 30 &&
@@ -86,7 +126,10 @@ service cloud.firestore {
         ]) &&
         data.title is string && data.title.size() >= 1 && data.title.size() <= 100 &&
         data.category is string && data.category.size() >= 1 && data.category.size() <= 40 &&
-        data.category in ['Residential', 'Commercial', 'Renovation', 'Structural', 'Civil'] &&
+        data.category in [
+          'Residential', 'Commercial', 'Industrial', 'Decorative Flooring',
+          'Concrete Polishing', 'Renovation', 'Structural', 'Civil'
+        ] &&
         data.location is string && data.location.size() >= 1 && data.location.size() <= 100 &&
         data.year is string && data.year.size() == 4 && data.year.matches('^[0-9]{4}$') &&
         data.description is string && data.description.size() >= 1 && data.description.size() <= 600 &&
@@ -102,10 +145,14 @@ service cloud.firestore {
           'title', 'description', 'sortOrder', 'active', 'createdAt', 'updatedAt'
         ]) &&
         data.keys().hasOnly([
-          'title', 'description', 'sortOrder', 'active', 'createdAt', 'updatedAt'
+          'title', 'categoryTag', 'idealSpaces', 'description', 'imageUrl',
+          'sortOrder', 'active', 'createdAt', 'updatedAt'
         ]) &&
         data.title is string && data.title.size() >= 1 && data.title.size() <= 100 &&
-        data.description is string && data.description.size() >= 1 && data.description.size() <= 400 &&
+        isOptBoundedString(data, 'categoryTag', 1, 100) &&
+        isOptBoundedString(data, 'idealSpaces', 1, 140) &&
+        data.description is string && data.description.size() >= 1 && data.description.size() <= 500 &&
+        (!('imageUrl' in data) || isSafeUrl(data.imageUrl)) &&
         data.sortOrder is number && data.sortOrder >= 0 && data.sortOrder <= 1000 &&
         data.active is bool &&
         data.createdAt is timestamp &&
@@ -163,7 +210,14 @@ service cloud.firestore {
       allow update: if isSignedIn() && isValidId(settingId) && settingId == 'main' &&
         isValidSiteSettings(incoming()) &&
         incoming().diff(existing()).affectedKeys().hasOnly([
-          'businessName', 'ownerName', 'heroHeadline', 'heroSubheadline', 'heroImageUrl',
+          'businessName', 'ownerName', 'heroEyebrow', 'heroHeadline', 'heroSubheadline',
+          'heroImageUrl', 'heroImageUrls',
+          'crossSub1Tag', 'crossSub1Title', 'crossSub1Description',
+          'crossSub2Tag', 'crossSub2Title', 'crossSub2Description',
+          'crossSub3Tag', 'crossSub3Title', 'crossSub3Description',
+          'collectionsHeadline', 'collectionsSubtitle',
+          'portfolioHeadline', 'portfolioSubtitle',
+          'consultationHeadline', 'consultationDescription', 'consultationImageUrl', 'consultationBadge',
           'aboutHeadline', 'aboutDescription', 'phoneNumber', 'whatsappNumber',
           'whatsappDefaultMessage', 'email', 'address', 'workingHours', 'serviceArea', 'updatedAt'
         ]) &&
@@ -202,7 +256,8 @@ service cloud.firestore {
         isValidService(incoming()) &&
         incoming().createdAt == existing().createdAt &&
         incoming().diff(existing()).affectedKeys().hasOnly([
-          'title', 'description', 'sortOrder', 'active', 'updatedAt'
+          'title', 'categoryTag', 'idealSpaces', 'description', 'imageUrl',
+          'sortOrder', 'active', 'updatedAt'
         ]) &&
         isAdmin();
       allow delete: if isSignedIn() && isValidId(serviceId) && isAdmin();

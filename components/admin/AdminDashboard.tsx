@@ -1,13 +1,12 @@
 'use client';
 
-import { useEffect, useState } from 'react';
-import Link from 'next/link';
+import { useEffect, useRef, useState } from 'react';
 import {
   sendEmailVerification,
   signOut,
   type User,
 } from 'firebase/auth';
-import { Database, ExternalLink, LogOut } from 'lucide-react';
+import { Database, LogOut } from 'lucide-react';
 import { DEFAULT_SITE_SETTINGS } from '@/lib/defaults';
 import { auth } from '@/lib/firebase';
 import {
@@ -29,12 +28,48 @@ interface AdminDashboardProps {
   user: User;
 }
 
-type AdminTab = 'projects' | 'settings' | 'services' | 'reviews' | 'faqs';
+type AdminTab =
+  | 'overview'
+  | 'collections'
+  | 'portfolio'
+  | 'consultation'
+  | 'reviews_faqs';
+
+const ADMIN_TABS: Array<{ id: AdminTab; label: string; description: string }> = [
+  {
+    id: 'overview',
+    label: '1. Overview & Cross Section',
+    description: 'Edit Hero headline, slideshow images, and the 3-subsection Cross Section.',
+  },
+  {
+    id: 'collections',
+    label: '2. Collections (Services)',
+    description: 'Edit the Collections heading and manage all Flooring & Construction systems.',
+  },
+  {
+    id: 'portfolio',
+    label: '3. Portfolio (Projects)',
+    description: 'Edit the Portfolio heading and manage all curated project installations.',
+  },
+  {
+    id: 'consultation',
+    label: '4. Consultation & Contact',
+    description: 'Edit WhatsApp/phone links, consultation section copy, and studio details.',
+  },
+  {
+    id: 'reviews_faqs',
+    label: '5. Reviews & FAQs',
+    description: 'Manage client testimonials and frequently asked questions in Firestore.',
+  },
+];
 
 export function AdminDashboard({ user }: AdminDashboardProps) {
-  const [activeTab, setActiveTab] = useState<AdminTab>('projects');
+  const [activeTab, setActiveTab] = useState<AdminTab>('overview');
   const [settings, setSettings] = useState<SiteSettings>(DEFAULT_SITE_SETTINGS);
   const [hasStoredSettings, setHasStoredSettings] = useState(false);
+  const [settingsLoaded, setSettingsLoaded] = useState(false);
+  const [projectsLoaded, setProjectsLoaded] = useState(false);
+  const [servicesLoaded, setServicesLoaded] = useState(false);
   const [projects, setProjects] = useState<Project[]>([]);
   const [services, setServices] = useState<ServiceItem[]>([]);
   const [testimonials, setTestimonials] = useState<Testimonial[]>([]);
@@ -42,10 +77,12 @@ export function AdminDashboard({ user }: AdminDashboardProps) {
   const [isSeeding, setIsSeeding] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const autoSeededRef = useRef(false);
 
   useEffect(() => {
     const unsubSettings = subscribeSiteSettings(
       (live) => {
+        setSettingsLoaded(true);
         if (live) {
           setSettings(live);
           setHasStoredSettings(true);
@@ -54,15 +91,18 @@ export function AdminDashboard({ user }: AdminDashboardProps) {
         }
       },
       () => {
+        setSettingsLoaded(true);
         setErrorMsg('Unable to read site settings from Firestore.');
       }
     );
 
     const unsubProjects = subscribeAdminProjects(
       (liveProjects) => {
+        setProjectsLoaded(true);
         setProjects(liveProjects);
       },
       () => {
+        setProjectsLoaded(true);
         setErrorMsg(
           'Firestore denied admin list access. Ensure you are signed in with the verified admin account.'
         );
@@ -71,9 +111,11 @@ export function AdminDashboard({ user }: AdminDashboardProps) {
 
     const unsubServices = subscribeAdminServices(
       (liveServices) => {
+        setServicesLoaded(true);
         setServices(liveServices);
       },
       () => {
+        setServicesLoaded(true);
         setErrorMsg(
           'Firestore denied service list access. Ensure you are signed in with the verified admin account.'
         );
@@ -117,15 +159,42 @@ export function AdminDashboard({ user }: AdminDashboardProps) {
     setNotice(null);
     try {
       await seedDefaultSiteContent();
-      setNotice('Starter site settings, projects, services, reviews, and FAQs saved to Firestore.');
+      setNotice(
+        'All Overview, Cross Section, Collections, Portfolio, and Consultation content synced to Firestore.'
+      );
     } catch {
       setErrorMsg(
-        'Could not initialize Firestore content. Verify that your account email is verified and authorized.'
+        'Could not sync starter content to Firestore. Verify that your admin account email is verified.'
       );
     } finally {
       setIsSeeding(false);
     }
   };
+
+  // Automatically initialize Firestore if completely empty when verified admin opens dashboard
+  useEffect(() => {
+    if (
+      user.emailVerified &&
+      settingsLoaded &&
+      projectsLoaded &&
+      servicesLoaded &&
+      !hasStoredSettings &&
+      projects.length === 0 &&
+      services.length === 0 &&
+      !autoSeededRef.current
+    ) {
+      autoSeededRef.current = true;
+      void handleSeed();
+    }
+  }, [
+    user.emailVerified,
+    settingsLoaded,
+    projectsLoaded,
+    servicesLoaded,
+    hasStoredSettings,
+    projects.length,
+    services.length,
+  ]);
 
   const handleSendVerification = async () => {
     setErrorMsg(null);
@@ -137,34 +206,34 @@ export function AdminDashboard({ user }: AdminDashboardProps) {
     }
   };
 
-  const isEmptyFirestore =
-    !hasStoredSettings &&
-    projects.length === 0 &&
-    services.length === 0 &&
-    testimonials.length === 0 &&
-    faqs.length === 0;
-
   return (
     <div className="min-h-screen bg-[#f8f7f4] text-[#111310]">
       <header className="bg-white border-b border-[#111310]/12 text-[#111310] sticky top-0 z-30">
-        <div className="max-w-5xl mx-auto px-5 sm:px-8 h-16 flex items-center justify-between gap-8">
-          <p className="font-display text-base font-bold tracking-tight text-[#111310] whitespace-nowrap shrink-0">
-            {settings.businessName} Admin
-          </p>
+        <div className="max-w-6xl mx-auto px-5 sm:px-8 h-16 flex items-center justify-between gap-6">
+          <div className="flex items-center gap-3 min-w-0">
+            <p className="font-display text-base font-bold tracking-tight text-[#111310] whitespace-nowrap">
+              {settings.businessName} · Firestore Content Studio
+            </p>
+            <span className="hidden md:inline-block text-xs text-emerald-800 bg-emerald-50 border border-emerald-200 px-2.5 py-0.5">
+              Admin → Firestore → Live Site
+            </span>
+          </div>
 
           <div className="flex items-center gap-2.5 shrink-0">
-            <Link
-              href="/"
-              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg border border-[#111310]/20 text-xs font-semibold text-[#111310] hover:bg-[#f8f7f4] transition-colors whitespace-nowrap"
+            <button
+              type="button"
+              disabled={isSeeding}
+              onClick={handleSeed}
+              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 border border-[#111310]/20 text-xs font-medium text-[#111310] hover:bg-[#f8f7f4] disabled:opacity-50 transition-colors whitespace-nowrap cursor-pointer"
             >
-              <span>View Site</span>
-              <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
-            </Link>
+              <Database className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>{isSeeding ? 'Syncing...' : 'Sync Starter Content to Firestore'}</span>
+            </button>
 
             <button
               type="button"
               onClick={() => void signOut(auth)}
-              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-[#111310] text-white text-xs font-semibold hover:bg-[#232721] transition-colors whitespace-nowrap cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-[#111310] text-white text-xs font-semibold hover:bg-[#232721] transition-colors whitespace-nowrap cursor-pointer"
             >
               <LogOut className="w-3.5 h-3.5" aria-hidden="true" />
               <span>Sign Out</span>
@@ -173,46 +242,56 @@ export function AdminDashboard({ user }: AdminDashboardProps) {
         </div>
       </header>
 
-      <main className="max-w-5xl mx-auto px-5 sm:px-8 py-8 sm:py-10 space-y-6">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#111310]/12 pb-5">
-          <div>
-            <h1 className="bc-display text-2xl sm:text-3xl text-[#111310]">
-              {settings.businessName}
-            </h1>
-            <p className="mt-1 text-xs text-[#52564e]">
-              Signed in as {user.email}
-            </p>
+      <main className="max-w-6xl mx-auto px-5 sm:px-8 py-8 sm:py-10 space-y-6">
+        {/* Top Admin Overview & Status Bar */}
+        <div className="bg-white border border-zinc-200 p-5 sm:p-6 space-y-4">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <h1 className="bc-display text-2xl sm:text-3xl text-[#111310]">
+                Page &amp; Section Content Manager
+              </h1>
+              <p className="mt-1 text-xs text-[#52564e]">
+                Signed in as {user.email} · Firestore Status:{' '}
+                <span className="font-medium text-emerald-800">
+                  {hasStoredSettings ? 'Settings Synced' : 'Pending Sync'} ·{' '}
+                  {services.length} Collections · {projects.length} Portfolio Projects
+                </span>
+              </p>
+            </div>
           </div>
 
+          {/* Organized Page-by-Page Tab Navigation */}
           <div
             role="tablist"
-            aria-label="Admin sections"
-            className="inline-flex flex-wrap items-center gap-1 bg-[#efede6] rounded-lg p-1"
+            aria-label="Site Pages and Sections"
+            className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2 pt-2"
           >
-            {(
-              [
-                ['projects', 'Projects'],
-                ['settings', 'Site & Contact'],
-                ['services', 'Services'],
-                ['reviews', 'Reviews'],
-                ['faqs', 'FAQs'],
-              ] as const
-            ).map(([tabId, label]) => (
-              <button
-                key={tabId}
-                type="button"
-                role="tab"
-                aria-selected={activeTab === tabId}
-                onClick={() => setActiveTab(tabId)}
-                className={`px-3.5 py-1.5 rounded-md text-xs font-medium transition-colors whitespace-nowrap cursor-pointer ${
-                  activeTab === tabId
-                    ? 'bg-white text-[#111310] shadow-xs'
-                    : 'text-[#52564e] hover:text-[#111310]'
-                }`}
-              >
-                {label}
-              </button>
-            ))}
+            {ADMIN_TABS.map((tab) => {
+              const isActive = activeTab === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={isActive}
+                  onClick={() => setActiveTab(tab.id)}
+                  className={`text-left p-3.5 border transition-colors cursor-pointer ${
+                    isActive
+                      ? 'bg-zinc-950 text-white border-zinc-950'
+                      : 'bg-zinc-50 text-zinc-900 border-zinc-200 hover:bg-zinc-100'
+                  }`}
+                >
+                  <span className="block text-xs font-semibold">{tab.label}</span>
+                  <span
+                    className={`mt-1 block text-[11px] leading-snug ${
+                      isActive ? 'text-zinc-300' : 'text-zinc-500'
+                    }`}
+                  >
+                    {tab.description}
+                  </span>
+                </button>
+              );
+            })}
           </div>
         </div>
 
@@ -231,28 +310,6 @@ export function AdminDashboard({ user }: AdminDashboardProps) {
           </div>
         )}
 
-        {isEmptyFirestore && (
-          <div className="bg-white border border-zinc-200 p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div>
-              <p className="text-sm font-medium text-zinc-950">
-                Initialize Firestore with starter content
-              </p>
-              <p className="mt-0.5 text-xs text-zinc-500">
-                Populate your database with default contact details, gallery projects, services, client reviews, and FAQs so you can edit or delete them right away.
-              </p>
-            </div>
-            <button
-              type="button"
-              disabled={isSeeding}
-              onClick={handleSeed}
-              className="inline-flex items-center gap-2 px-4 py-2 text-xs font-medium bg-zinc-950 text-white hover:bg-zinc-800 disabled:opacity-50 whitespace-nowrap shrink-0 cursor-pointer"
-            >
-              <Database className="w-3.5 h-3.5" aria-hidden="true" />
-              <span>{isSeeding ? 'Initializing...' : 'Load Starter Content'}</span>
-            </button>
-          </div>
-        )}
-
         {notice && (
           <p role="status" className="text-xs font-medium text-emerald-800 bg-emerald-50 border border-emerald-200 px-3.5 py-2.5">
             {notice}
@@ -265,16 +322,55 @@ export function AdminDashboard({ user }: AdminDashboardProps) {
           </p>
         )}
 
-        {activeTab === 'projects' && <ProjectsManager projects={projects} />}
-        {activeTab === 'settings' && (
+        {/* TAB 1: OVERVIEW & CROSS SECTION */}
+        {activeTab === 'overview' && (
           <SiteSettingsForm
-            key={hasStoredSettings ? 'live-settings' : 'default-settings'}
+            key={`overview-${hasStoredSettings ? 'live' : 'default'}-${settings.heroHeadline}`}
             initialSettings={settings}
+            sectionGroup="overview"
           />
         )}
-        {activeTab === 'services' && <ServicesManager services={services} />}
-        {activeTab === 'reviews' && <TestimonialsManager testimonials={testimonials} />}
-        {activeTab === 'faqs' && <FaqsManager faqs={faqs} />}
+
+        {/* TAB 2: COLLECTIONS PAGE & SERVICES */}
+        {activeTab === 'collections' && (
+          <div className="space-y-8">
+            <SiteSettingsForm
+              key={`collections-heading-${hasStoredSettings ? 'live' : 'default'}-${settings.collectionsHeadline}`}
+              initialSettings={settings}
+              sectionGroup="collections_heading"
+            />
+            <ServicesManager services={services} />
+          </div>
+        )}
+
+        {/* TAB 3: PORTFOLIO PAGE & PROJECTS */}
+        {activeTab === 'portfolio' && (
+          <div className="space-y-8">
+            <SiteSettingsForm
+              key={`portfolio-heading-${hasStoredSettings ? 'live' : 'default'}-${settings.portfolioHeadline}`}
+              initialSettings={settings}
+              sectionGroup="portfolio_heading"
+            />
+            <ProjectsManager projects={projects} />
+          </div>
+        )}
+
+        {/* TAB 4: CONSULTATION SECTION, PAGE & CONTACT LINKS */}
+        {activeTab === 'consultation' && (
+          <SiteSettingsForm
+            key={`consultation-${hasStoredSettings ? 'live' : 'default'}-${settings.phoneNumber}-${settings.whatsappNumber}`}
+            initialSettings={settings}
+            sectionGroup="consultation"
+          />
+        )}
+
+        {/* TAB 5: REVIEWS & FAQS */}
+        {activeTab === 'reviews_faqs' && (
+          <div className="space-y-10">
+            <TestimonialsManager testimonials={testimonials} />
+            <FaqsManager faqs={faqs} />
+          </div>
+        )}
       </main>
     </div>
   );

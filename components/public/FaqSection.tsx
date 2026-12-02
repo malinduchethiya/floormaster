@@ -17,43 +17,69 @@ export function FaqSection({ faqs }: FaqSectionProps) {
     <section
       id="faq"
       aria-labelledby="faq-heading"
-      className="py-16 md:py-24 bg-[#f8f7f4] text-[#111310] border-b border-[#111310]/12"
+      className="py-20 md:py-28 bg-white text-[#0F2C59]"
     >
-      <div className="w-[min(1240px,calc(100%-32px))] md:w-[min(1240px,calc(100%-48px))] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12">
-        <div className="lg:col-span-5">
-          <p className="text-xs font-medium text-[#52564e] mb-2">
-            Contracting Standards · FAQ
-          </p>
-          <h2
-            id="faq-heading"
-            className="bc-display text-[clamp(1.75rem,3vw,2.5rem)] text-[#111310] text-balance"
-          >
-            Permits, contracts, milestone billing, and warranties.
-          </h2>
-          <p className="mt-4 max-w-[42ch] text-sm md:text-[15px] text-[#52564e] leading-[1.6]">
-            Direct answers on how we structure general contracting agreements, municipal inspections, and post-handover support.
-          </p>
+      <div className="w-[min(1400px,calc(100%-32px))] md:w-[min(1400px,calc(100%-64px))] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
+        <div className="lg:col-span-5 rounded-3xl bg-[#0F2C59] text-white p-8 sm:p-10 flex flex-col justify-between shadow-xl">
+          <div>
+            <p className="text-xs sm:text-sm tracking-[0.16em] uppercase text-[#68D391] font-normal">
+              07 · Common Questions &amp; Notes
+            </p>
+            <h2
+              id="faq-heading"
+              className="mt-3 bc-display text-[clamp(2.4rem,4vw,3.8rem)] text-white font-normal text-balance"
+            >
+              Materials, preparation, and consultations.
+            </h2>
+            <p className="mt-4 text-base md:text-lg text-white/85 leading-[1.75] font-normal">
+              Guidance on titanium cement versus diamond-polished concrete, seamless epoxy finishes, moisture testing, and private project quotations across Sri Lanka.
+            </p>
+          </div>
+
+          <div className="mt-8 pt-5 text-sm text-[#68D391] leading-relaxed">
+            Have a specific architectural drawing or bill of quantities? Reach our concierge directly on WhatsApp below.
+          </div>
         </div>
 
-        <div className="lg:col-span-7 border-t border-[#111310]/12">
-          {faqs.map((faq) => {
+        <div className="lg:col-span-7 flex flex-col gap-3.5">
+          {faqs.map((faq, idx) => {
             const isOpen = openId === faq.id;
             const panelId = `faq-panel-${faq.id}`;
             return (
-              <div key={faq.id} className="border-b border-[#111310]/12">
+              <div
+                key={faq.id}
+                className={`rounded-2xl transition-colors ${
+                  isOpen
+                    ? 'bg-[#1E6F43] text-white shadow-lg'
+                    : 'bg-[#EFF6FF] text-[#0F2C59] hover:bg-[#E0EEFF]'
+                }`}
+              >
                 <button
                   type="button"
                   aria-expanded={isOpen}
                   aria-controls={panelId}
                   onClick={() => setOpenId(isOpen ? null : faq.id)}
-                  className="w-full py-5 md:py-6 flex items-center justify-between gap-6 text-left cursor-pointer group"
+                  className="w-full p-6 sm:p-7 flex items-start justify-between gap-6 text-left cursor-pointer"
                 >
-                  <span className="font-display text-base sm:text-lg font-bold tracking-tight text-[#111310] group-hover:underline underline-offset-4">
-                    {faq.question}
-                  </span>
+                  <div className="flex items-baseline gap-4">
+                    <span
+                      className={`font-display italic text-lg tabular-nums shrink-0 ${
+                        isOpen ? 'text-[#A7F3D0]' : 'text-[#1E6F43]'
+                      }`}
+                    >
+                      0{idx + 1}
+                    </span>
+                    <span className="font-display text-2xl sm:text-[26px] font-normal">
+                      {faq.question}
+                    </span>
+                  </div>
                   <span
                     aria-hidden="true"
-                    className="grid w-8 h-8 shrink-0 place-items-center rounded-lg border border-[#111310]/15 text-[#111310]"
+                    className={`grid w-9 h-9 rounded-full shrink-0 place-items-center transition-colors ${
+                      isOpen
+                        ? 'bg-white text-[#1E6F43]'
+                        : 'bg-[#0F2C59] text-white'
+                    }`}
                   >
                     {isOpen ? (
                       <Minus className="w-4 h-4" />
@@ -64,8 +90,11 @@ export function FaqSection({ faqs }: FaqSectionProps) {
                 </button>
 
                 {isOpen && (
-                  <div id={panelId} className="pb-6 pr-10">
-                    <p className="text-sm md:text-[15px] leading-[1.65] text-[#52564e]">
+                  <div
+                    id={panelId}
+                    className="px-6 sm:px-7 pb-7 pt-1"
+                  >
+                    <p className="text-base md:text-lg leading-[1.75] text-white/90 font-normal pl-8">
                       {faq.answer}
                     </p>
                   </div>

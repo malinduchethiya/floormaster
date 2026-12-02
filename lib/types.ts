@@ -34,9 +34,28 @@ export const LOCAL_IMAGE_PRESETS: ImagePreset[] = [
 export interface SiteSettings {
   businessName: string;
   ownerName: string;
+  heroEyebrow: string;
   heroHeadline: string;
   heroSubheadline: string;
   heroImageUrl: string;
+  heroImageUrls: string[];
+  crossSub1Tag: string;
+  crossSub1Title: string;
+  crossSub1Description: string;
+  crossSub2Tag: string;
+  crossSub2Title: string;
+  crossSub2Description: string;
+  crossSub3Tag: string;
+  crossSub3Title: string;
+  crossSub3Description: string;
+  collectionsHeadline: string;
+  collectionsSubtitle: string;
+  portfolioHeadline: string;
+  portfolioSubtitle: string;
+  consultationHeadline: string;
+  consultationDescription: string;
+  consultationImageUrl: string;
+  consultationBadge: string;
   aboutHeadline: string;
   aboutDescription: string;
   phoneNumber: string;
@@ -63,7 +82,10 @@ export interface Project {
 export interface ServiceItem {
   id: string;
   title: string;
+  categoryTag: string;
+  idealSpaces: string;
   description: string;
+  imageUrl: string;
   sortOrder: number;
   active: boolean;
 }
@@ -83,7 +105,10 @@ export interface ProjectFormInput {
 
 export interface ServiceFormInput {
   title: string;
+  categoryTag: string;
+  idealSpaces: string;
   description: string;
+  imageUrl: string;
   sortOrder: number;
   active: boolean;
 }
@@ -149,4 +174,3 @@ export interface EstimateResult {
   maxMonths: number;
   phases: EstimatePhase[];
 }
-

@@ -31,7 +31,7 @@ test('phone and WhatsApp URL builders sanitize formatting cleanly', () => {
     buildWhatsAppUrl('+1 (512) 555-0194', 'Hello site owner'),
     'https://wa.me/15125550194?text=Hello%20site%20owner'
   );
-  assert.equal(buildWhatsAppUrl(''), '#contact');
+  assert.equal(buildWhatsAppUrl(''), '/request-consultation');
 });
 
 test('isSafeImageUrl allows https and local /images paths while blocking unsafe schemes', () => {
@@ -47,16 +47,19 @@ test('validateSiteSettings accepts default settings and rejects empty or unsafe 
   const valid = validateSiteSettings(DEFAULT_SITE_SETTINGS);
   assert.equal(valid.ok, true);
   assert.equal(valid.sanitized?.businessName, DEFAULT_SITE_SETTINGS.businessName);
+  assert.ok((valid.sanitized?.heroImageUrls.length ?? 0) >= 1);
 
   const invalid = validateSiteSettings({
     ...DEFAULT_SITE_SETTINGS,
     businessName: '   ',
     heroImageUrl: 'javascript:alert(1)',
+    heroImageUrls: ['javascript:alert(1)'],
     whatsappNumber: '123',
   });
   assert.equal(invalid.ok, false);
   assert.ok(invalid.errors.businessName);
   assert.ok(invalid.errors.heroImageUrl);
+  assert.ok(invalid.errors.heroImageUrls);
   assert.ok(invalid.errors.whatsappNumber);
 });
 
@@ -95,8 +98,11 @@ test('validateProject enforces blueprint schema bounds and category enum', () =>
 
 test('validateService enforces required fields and length caps', () => {
   const ok = validateService({
-    title: 'Site Excavation',
-    description: 'Precision grading and utility trenching.',
+    title: 'Titanium Flooring',
+    categoryTag: 'Architectural Cementitious Finish',
+    idealSpaces: 'Villas · Living Spaces · Boutique Hotels',
+    description: 'Seamless hand-troweled architectural titanium cement finishes.',
+    imageUrl: '/images/hero-architectural-floor.jpg',
     sortOrder: 2,
     active: true,
   });
@@ -104,13 +110,19 @@ test('validateService enforces required fields and length caps', () => {
 
   const bad = validateService({
     title: '   ',
-    description: 'x'.repeat(401),
+    categoryTag: '',
+    idealSpaces: '',
+    description: 'x'.repeat(501),
+    imageUrl: 'javascript:alert(1)',
     sortOrder: 2000,
     active: true,
   });
   assert.equal(bad.ok, false);
   assert.ok(bad.errors.title);
+  assert.ok(bad.errors.categoryTag);
+  assert.ok(bad.errors.idealSpaces);
   assert.ok(bad.errors.description);
+  assert.ok(bad.errors.imageUrl);
   assert.ok(bad.errors.sortOrder);
 });
 

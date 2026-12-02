@@ -2,7 +2,7 @@
   "entities": {
     "SiteSettings": {
       "title": "SiteSettings",
-      "description": "Public business details, hero copy, and WhatsApp/phone contact settings managed by the site owner.",
+      "description": "Public business details, hero copy, cross-section subsections, page headings, and WhatsApp/phone contact settings managed by the site owner.",
       "type": "object",
       "properties": {
         "businessName": {
@@ -16,6 +16,12 @@
           "minLength": 1,
           "maxLength": 80,
           "description": "Site owner or lead contractor name."
+        },
+        "heroEyebrow": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Hero eyebrow label above main title."
         },
         "heroHeadline": {
           "type": "string",
@@ -34,6 +40,112 @@
           "minLength": 1,
           "maxLength": 500,
           "description": "Primary architectural hero image URL or local asset path."
+        },
+        "heroImageUrls": {
+          "type": "array",
+          "description": "Ordered list of hero slideshow image URLs or local asset paths (1 to 10 images)."
+        },
+        "crossSub1Tag": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "description": "Cross-section subsection 1 tag."
+        },
+        "crossSub1Title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Cross-section subsection 1 title."
+        },
+        "crossSub1Description": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 320,
+          "description": "Cross-section subsection 1 description."
+        },
+        "crossSub2Tag": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "description": "Cross-section subsection 2 tag."
+        },
+        "crossSub2Title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Cross-section subsection 2 title."
+        },
+        "crossSub2Description": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 320,
+          "description": "Cross-section subsection 2 description."
+        },
+        "crossSub3Tag": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "description": "Cross-section subsection 3 tag."
+        },
+        "crossSub3Title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Cross-section subsection 3 title."
+        },
+        "crossSub3Description": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 320,
+          "description": "Cross-section subsection 3 description."
+        },
+        "collectionsHeadline": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 140,
+          "description": "Collections section and page headline."
+        },
+        "collectionsSubtitle": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 320,
+          "description": "Collections page subtitle."
+        },
+        "portfolioHeadline": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 140,
+          "description": "Portfolio section and page headline."
+        },
+        "portfolioSubtitle": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 320,
+          "description": "Portfolio page subtitle."
+        },
+        "consultationHeadline": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 140,
+          "description": "Consultation CTA headline."
+        },
+        "consultationDescription": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 360,
+          "description": "Consultation CTA description."
+        },
+        "consultationImageUrl": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500,
+          "description": "Consultation CTA image URL or local asset path."
+        },
+        "consultationBadge": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "description": "Consultation image badge text."
         },
         "aboutHeadline": {
           "type": "string",
@@ -126,7 +238,16 @@
         },
         "category": {
           "type": "string",
-          "enum": ["Residential", "Commercial", "Renovation", "Structural", "Civil"],
+          "enum": [
+            "Residential",
+            "Commercial",
+            "Industrial",
+            "Decorative Flooring",
+            "Concrete Polishing",
+            "Renovation",
+            "Structural",
+            "Civil"
+          ],
           "maxLength": 40,
           "description": "Project category used for gallery filtering."
         },
@@ -189,20 +310,38 @@
     },
     "Service": {
       "title": "Service",
-      "description": "Construction service offering managed from /admin.",
+      "description": "Flooring and construction collection offering managed from /admin.",
       "type": "object",
       "properties": {
         "title": {
           "type": "string",
           "minLength": 1,
           "maxLength": 100,
-          "description": "Service name."
+          "description": "Collection / service name."
+        },
+        "categoryTag": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "description": "Technical category subtitle."
+        },
+        "idealSpaces": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 140,
+          "description": "Ideal architectural spaces for this system."
         },
         "description": {
           "type": "string",
           "minLength": 1,
-          "maxLength": 400,
+          "maxLength": 500,
           "description": "Concise service scope description."
+        },
+        "imageUrl": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500,
+          "description": "Collection feature photograph URL or local asset path."
         },
         "sortOrder": {
           "type": "number",

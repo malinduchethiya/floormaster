@@ -8,16 +8,6 @@ interface SiteFooterProps {
   settings: SiteSettings;
 }
 
-const FOOTER_SERVICES = [
-  'Titanium Flooring',
-  'Concrete Cutting & Polishing',
-  'Epoxy & Metallic Flooring',
-  'Wooden Flooring',
-  'Waterproofing & Floor Sealing',
-  'Carpeting Works',
-  'Interior & Construction Works',
-];
-
 export function SiteFooter({ settings }: SiteFooterProps) {
   const year = new Date().getFullYear();
   const telHref = buildTelUrl(settings.phoneNumber);
@@ -26,160 +16,126 @@ export function SiteFooter({ settings }: SiteFooterProps) {
     settings.whatsappDefaultMessage
   );
 
-  const normalizedName = settings.businessName?.trim();
-  const brandLabel =
-    normalizedName &&
-    normalizedName.toLowerCase() !== 'master flooring & constructions'
-      ? normalizedName
-      : 'Floormaster';
+  const brandLabel = settings.businessName?.trim() || 'Floor Master';
 
   return (
-    <footer className="bg-[#20211F] text-[#F7F6F2] pt-20 pb-12 border-t-2 border-[#B58B5B]">
-      <div className="w-[min(1280px,calc(100%-32px))] md:w-[min(1280px,calc(100%-56px))] mx-auto">
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-10 lg:gap-12 pb-16 border-b border-white/10">
-          {/* Column 1: Wordmark & Description */}
-          <div className="lg:col-span-4">
-            <a
-              href="#home"
-              className="font-display text-base sm:text-lg font-bold tracking-[0.04em] uppercase text-[#F7F6F2]"
+    <footer className="bg-[#1B5E3A] text-white pt-14 pb-12">
+      <div className="w-[min(1400px,calc(100%-32px))] md:w-[min(1400px,calc(100%-64px))] mx-auto">
+        <div className="rounded-3xl bg-[#1B5E3A] text-white py-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-8">
+          {/* Column 1: Brand & Editorial Identity */}
+          <div className="lg:col-span-5">
+            <Link
+              href="/"
+              className="font-display text-3xl sm:text-4xl font-normal text-white"
             >
               {brandLabel}
-            </a>
+            </Link>
 
-            <p className="max-w-[340px] mt-4 text-sm leading-[1.7] text-[#D8D0C3]/75">
-              Specialist residential, commercial, and industrial flooring installations, surface polishing, waterproofing, and general construction works across Sri Lanka.
-            </p>
-
-            <p className="mt-4 text-xs font-medium uppercase tracking-[0.1em] text-[#B58B5B]">
-              Residential · Commercial · Industrial
+            <p className="max-w-[380px] mt-3.5 text-base leading-[1.75] text-white/90 font-normal">
+              Architectural titanium cement, diamond concrete cutting &amp; polishing, seamless epoxy finishes, engineered timber, waterproofing, and interior craft across Sri Lanka.
             </p>
           </div>
 
-          {/* Column 2: Navigation Links */}
-          <div className="lg:col-span-2">
-            <h4 className="mb-4 text-xs font-bold uppercase tracking-[0.12em] text-[#B58B5B]">
+          {/* Column 2: Index Navigation */}
+          <div className="lg:col-span-3">
+            <h4 className="mb-4 text-xs sm:text-sm tracking-[0.14em] uppercase text-[#A7F3D0] font-normal">
               Navigation
             </h4>
-            <ul className="space-y-2.5 text-sm text-[#D8D0C3]/80">
+            <ul className="space-y-2.5 text-base text-white/90 font-normal">
               <li>
-                <a href="#home" className="hover:text-white transition-colors">
-                  Home
-                </a>
+                <Link href="/" className="hover:text-white transition-colors">
+                  Overview
+                </Link>
               </li>
               <li>
-                <a href="#about" className="hover:text-white transition-colors">
-                  About Us
-                </a>
+                <Link href="/collections" className="hover:text-white transition-colors">
+                  Collections
+                </Link>
               </li>
               <li>
-                <a href="#services" className="hover:text-white transition-colors">
-                  Services
-                </a>
+                <Link href="/portfolio" className="hover:text-white transition-colors">
+                  Portfolio
+                </Link>
               </li>
               <li>
-                <a href="#projects" className="hover:text-white transition-colors">
-                  Our Projects
-                </a>
+                <Link href="/consultation" className="hover:text-white transition-colors">
+                  Consultation
+                </Link>
               </li>
               <li>
-                <a href="#process" className="hover:text-white transition-colors">
-                  How We Work
-                </a>
-              </li>
-              <li>
-                <a href="#contact" className="hover:text-white transition-colors">
-                  Contact
-                </a>
+                <Link href="/request-consultation" className="hover:text-white transition-colors">
+                  Request Consultation
+                </Link>
               </li>
             </ul>
           </div>
 
-          {/* Column 3: Flooring & Construction Services */}
-          <div className="lg:col-span-3">
-            <h4 className="mb-4 text-xs font-bold uppercase tracking-[0.12em] text-[#B58B5B]">
-              Flooring Systems
+          {/* Column 3: Direct Studio Contact */}
+          <div className="lg:col-span-4">
+            <h4 className="mb-4 text-xs sm:text-sm tracking-[0.14em] uppercase text-[#A7F3D0] font-normal">
+              Concierge &amp; Studio
             </h4>
-            <ul className="space-y-2.5 text-sm text-[#D8D0C3]/80">
-              {FOOTER_SERVICES.map((service) => (
-                <li key={service}>
-                  <a
-                    href="#services"
-                    className="hover:text-white transition-colors"
-                  >
-                    {service}
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          {/* Column 4: Contact & Direct Channels */}
-          <div className="lg:col-span-3">
-            <h4 className="mb-4 text-xs font-bold uppercase tracking-[0.12em] text-[#B58B5B]">
-              Contact Details
-            </h4>
-            <ul className="space-y-3 text-sm text-[#D8D0C3]/80">
+            <ul className="space-y-3.5 text-base text-white/90 font-normal">
               <li>
-                <span className="block text-xs text-[#77766F]">Phone</span>
+                <span className="block text-xs uppercase tracking-[0.08em] text-[#A7F3D0]">
+                  Telephone &amp; WhatsApp
+                </span>
                 <a
                   href={telHref}
-                  className="font-semibold text-[#F7F6F2] hover:text-[#B58B5B] transition-colors tabular-nums"
+                  className="mt-0.5 inline-block text-white hover:text-[#A7F3D0] transition-colors tabular-nums"
                 >
                   {settings.phoneNumber}
                 </a>
               </li>
               {settings.email && (
                 <li>
-                  <span className="block text-xs text-[#77766F]">Email</span>
+                  <span className="block text-xs uppercase tracking-[0.08em] text-[#A7F3D0]">
+                    Electronic Mail
+                  </span>
                   <a
                     href={`mailto:${settings.email}`}
-                    className="text-[#F7F6F2] hover:text-[#B58B5B] transition-colors break-all"
+                    className="mt-0.5 inline-block text-white hover:text-[#A7F3D0] transition-colors break-all"
                   >
                     {settings.email}
                   </a>
                 </li>
               )}
               <li>
-                <span className="block text-xs text-[#77766F]">Location &amp; Hours</span>
-                <span className="block text-[#D8D0C3]/80">{settings.address}</span>
-                <span className="block text-xs text-[#77766F] mt-0.5">
+                <span className="block text-xs uppercase tracking-[0.08em] text-[#A7F3D0]">
+                  Studio &amp; Hours
+                </span>
+                <span className="mt-0.5 block text-white">{settings.address}</span>
+                <span className="block text-sm text-white/80 mt-0.5">
                   {settings.workingHours}
                 </span>
               </li>
             </ul>
 
-            <div className="mt-5 pt-4 border-t border-white/10 flex flex-wrap items-center gap-4 text-xs font-semibold uppercase tracking-[0.06em] text-[#D8D0C3]">
+            <div className="mt-5 flex flex-wrap items-center gap-3 text-sm text-white/90">
               <a
                 href={whatsappHref}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="hover:text-[#B58B5B] transition-colors"
+                className="hover:text-white transition-colors"
               >
                 WhatsApp
               </a>
-              <span aria-hidden="true" className="text-white/25">·</span>
+              <span aria-hidden="true">·</span>
               <a
                 href={telHref}
-                className="hover:text-[#B58B5B] transition-colors"
+                className="hover:text-white transition-colors"
               >
-                Call Direct
+                Call
               </a>
-              <span aria-hidden="true" className="text-white/25">·</span>
-              <Link
-                href="/admin"
-                className="hover:text-[#B58B5B] transition-colors"
-              >
-                Admin Portal
-              </Link>
             </div>
           </div>
         </div>
 
-        <div className="pt-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs text-[#77766F]">
+        <div className="pt-8 mt-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-sm text-white/80">
           <span>
             © {year} {brandLabel}. All rights reserved.
           </span>
-          <span>Flooring &amp; Construction Specialists — Sri Lanka</span>
+          <span>Architectural Flooring &amp; Surface Craft — Sri Lanka</span>
         </div>
       </div>
     </footer>

@@ -1,19 +1,49 @@
 import type { FaqItem, Project, ServiceItem, SiteSettings, Testimonial } from './types';
 
 export const DEFAULT_SITE_SETTINGS: SiteSettings = {
-  businessName: 'Floormaster',
+  businessName: 'Floor Master',
   ownerName: 'Flooring & Construction Specialists · Sri Lanka',
+  heroEyebrow: 'Sri Lanka · Architectural Flooring & Surface Craft',
   heroHeadline: 'Exceptional Floors. Endless Possibilities.',
   heroSubheadline:
-    'Transforming residential and commercial spaces with premium flooring solutions, precision craftsmanship and lasting finishes.',
+    'Transforming residential villas, commercial galleries, and architectural spaces across Sri Lanka with seamless titanium cement, diamond-polished concrete, and lasting surface finishes.',
   heroImageUrl: '/images/hero-architectural-floor.jpg',
+  heroImageUrls: [
+    '/images/hero-architectural-floor.jpg',
+    '/images/hero-titanium-flooring.jpg',
+    '/images/concrete-cut-polish.jpg',
+    '/images/epoxy-metallic-flooring.jpg',
+  ],
+  crossSub1Tag: 'Architectural Finishes',
+  crossSub1Title: 'Titanium, Timber & Epoxy Systems',
+  crossSub1Description:
+    'Seven specialized flooring disciplines crafted for contemporary residences, boutique hospitality, and commercial interiors across Sri Lanka.',
+  crossSub2Tag: 'Substrate Precision',
+  crossSub2Title: 'Diamond Grinding & Moisture Control',
+  crossSub2Description:
+    'Planetary dust-extracted diamond tooling, digital subfloor humidity verification, and lithium silicate densification for zero-peel permanence.',
+  crossSub3Tag: 'Islandwide Dispatch',
+  crossSub3Title: 'On-Site Inspection & Sample Boards',
+  crossSub3Description:
+    'Direct site evaluation anywhere in Sri Lanka with physical finish sample boards, laser measurement, and transparent square-foot proposals.',
+  collectionsHeadline: 'Seven architectural flooring disciplines.',
+  collectionsSubtitle:
+    'Select any of our specialized flooring systems below to review material applications and request a custom consultation.',
+  portfolioHeadline: 'Curated installations across Sri Lanka.',
+  portfolioSubtitle:
+    'Explore residential villas, commercial galleries, and hospitality surfaces executed by our technical flooring crew.',
+  consultationHeadline: 'Begin a conversation about your space.',
+  consultationDescription:
+    'Arrange an on-site moisture and substrate assessment anywhere in Sri Lanka. We bring physical finish samples and prepare a clear, itemized proposal.',
+  consultationImageUrl: '/images/epoxy-metallic-flooring.jpg',
+  consultationBadge: 'Islandwide · Mon–Sat',
   aboutHeadline: 'More Than Just Flooring. It’s the Foundation of Every Beautiful Space.',
   aboutDescription:
-    'At Floormaster, we believe every space deserves a floor that combines beauty, functionality, and lasting quality. We deliver flooring and construction solutions tailored to the needs of each project.',
+    'At Floor Master, we believe every space deserves a floor that combines beauty, functionality, and lasting quality. We deliver flooring and construction solutions tailored to the needs of each project.',
   phoneNumber: '+1 512 555 0187',
   whatsappNumber: '+15125550187',
   whatsappDefaultMessage:
-    'Hello Floormaster, I would like to discuss a flooring or construction project and request a free quote.',
+    'Hello Floor Master, I would like to discuss a flooring or construction project and request a free quote.',
   email: 'contact@floormaster.co',
   address: 'Sri Lanka · Islandwide Residential, Commercial & Industrial Service',
   workingHours: 'Mon – Sat, 7:30 AM – 6:00 PM',
@@ -24,56 +54,77 @@ export const DEFAULT_SERVICES: ServiceItem[] = [
   {
     id: 'service-titanium-flooring',
     title: 'Titanium Flooring',
+    categoryTag: 'Architectural Cementitious Finish',
+    idealSpaces: 'Villas · Living Spaces · Boutique Hotels · Galleries',
     description:
-      'Seamless, hand-troweled architectural titanium cement finishes engineered for contemporary residences, boutique villas, and refined commercial interiors.',
+      'Seamless hand-troweled architectural titanium cement finishes crafted for contemporary residences, boutique villas, and serene commercial interiors.',
+    imageUrl: '/images/hero-architectural-floor.jpg',
     sortOrder: 1,
     active: true,
   },
   {
     id: 'service-concrete-cut-polish',
     title: 'Concrete Cut & Polish',
+    categoryTag: 'Diamond Mechanical Densification',
+    idealSpaces: 'Commercial Concourses · Atriums · Retail · Warehouses',
     description:
-      'Precision diamond-ground and mechanically densified concrete slabs delivering high-clarity sheen, dust-proof durability, and effortless maintenance.',
+      'Precision diamond-ground and mechanically densified structural concrete slabs delivering high-clarity sheen, dust-proof durability, and lasting architectural calm.',
+    imageUrl: '/images/concrete-cut-polish.jpg',
     sortOrder: 2,
     active: true,
   },
   {
     id: 'service-epoxy-metallic',
     title: 'Epoxy & Metallic Flooring',
+    categoryTag: 'Seamless Decorative & Industrial Resin',
+    idealSpaces: 'Showrooms · Design Studios · Production Facilities · Retail',
     description:
-      'High-build industrial epoxy coatings and bespoke pearlescent metallic resin floors formulated for showrooms, commercial facilities, and production plants.',
+      'High-build industrial epoxy coatings alongside bespoke three-dimensional metallic resin systems formulated for showrooms, studios, and modern workspaces.',
+    imageUrl: '/images/epoxy-metallic-flooring.jpg',
     sortOrder: 3,
     active: true,
   },
   {
     id: 'service-wooden-flooring',
     title: 'Wooden Flooring',
+    categoryTag: 'Engineered Hardwood & Timber Systems',
+    idealSpaces: 'Master Suites · Private Lounges · Resort Pavilions',
     description:
-      'Warm engineered hardwood, solid timber planks, and precision wood decking installed with moisture-barrier subfloor preparation and satin protective oils.',
+      'Warm engineered hardwood, solid timber planks, and precision wood decking installed with moisture-barrier subfloor preparation and tropical-stable satin oils.',
+    imageUrl: '/images/wooden-flooring.jpg',
     sortOrder: 4,
     active: true,
   },
   {
     id: 'service-waterproofing-sealing',
     title: 'Waterproofing & Floor Sealing',
+    categoryTag: 'Structural Moisture & Slab Protection',
+    idealSpaces: 'Rooftop Terraces · Wet Areas · Balconies · Ground Slabs',
     description:
-      'Structural membrane waterproofing, damp-proof subfloor treatments, and penetrating mineral sealers that protect slabs and terraces against tropical moisture.',
+      'Structural membrane waterproofing, damp-proof subfloor treatments, and penetrating mineral sealers that protect slabs and terraces against tropical monsoon climates.',
+    imageUrl: '/images/waterproofing-sealing.jpg',
     sortOrder: 5,
     active: true,
   },
   {
     id: 'service-carpeting-works',
     title: 'Carpeting Works',
+    categoryTag: 'Acoustic Commercial & Hospitality Textile',
+    idealSpaces: 'Executive Suites · Boardrooms · Hotel Corridors · Lounges',
     description:
-      'Acoustic commercial carpet tiles, hospitality corridor broadloom, and custom executive carpeting installed for hotels, boardrooms, and modern workspaces.',
+      'Acoustic commercial carpet tiles, hospitality corridor broadloom, and custom executive carpeting installed for hotels, boardrooms, and refined workspaces.',
+    imageUrl: '/images/carpeting-works.jpg',
     sortOrder: 6,
     active: true,
   },
   {
     id: 'service-interior-construction',
     title: 'Interior & Construction Works',
+    categoryTag: 'Screed Preparation & Turnkey Civil Craft',
+    idealSpaces: 'Private Renovations · New Villas · Commercial Fit-Outs',
     description:
-      'Complete floor screed preparation, custom floor designing, masonry, partitioning, and architectural renovation works executed under one roof.',
+      'Complete floor screed preparation, custom floor designing, masonry, partitioning, and architectural renovation works executed with single-source accountability.',
+    imageUrl: '/images/project-renovation.jpg',
     sortOrder: 7,
     active: true,
   },
@@ -154,7 +205,38 @@ export const DEFAULT_PROJECTS: Project[] = [
   },
 ];
 
-export const DEFAULT_TESTIMONIALS: Testimonial[] = [];
+export const DEFAULT_TESTIMONIALS: Testimonial[] = [
+  {
+    id: 'testimonial-colombo-villa',
+    clientName: 'Archt. Dinesh Perera',
+    clientRole: 'Principal Architect · Studio Perera & Associates',
+    projectRef: '4,200 sq ft Seamless Titanium Flooring · Colombo 07',
+    quote:
+      'Floor Master handled the subfloor moisture remediation and titanium cement application across two levels of our Colombo residence. Their expansion joint detailing and satin sealer finish prevented hairline cracking and delivered the exact architectural finish our client wanted on schedule.',
+    published: true,
+    sortOrder: 1,
+  },
+  {
+    id: 'testimonial-kelaniya-warehouse',
+    clientName: 'Roshan Jayawardena',
+    clientRole: 'Operations Director · Apex Logistics Lanka',
+    projectRef: '18,500 sq ft Diamond Concrete Polishing · Kelaniya',
+    quote:
+      'Before Floor Master densified and diamond-polished our warehouse slab, forklift traffic created constant concrete dust. The polished slab has eliminated dusting, cut daily cleaning time in half, and withstood heavy pallet loads without surface wear.',
+    published: true,
+    sortOrder: 2,
+  },
+  {
+    id: 'testimonial-galle-resort',
+    clientName: 'Shalini Fernando',
+    clientRole: 'Managing Partner · Southern Coast Boutique Villas',
+    projectRef: 'Metallic Epoxy Showroom & Timber Suites · Galle',
+    quote:
+      'From initial site inspection and sample boards to final handover, their technical crew was punctual, tidy, and transparent with pricing. Both the engineered timber suites and waterproofing works have performed flawlessly through coastal monsoon humidity.',
+    published: true,
+    sortOrder: 3,
+  },
+];
 
 export const DEFAULT_FAQS: FaqItem[] = [
   {

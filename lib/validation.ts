@@ -27,12 +27,12 @@ export function sanitizePhoneForWhatsApp(phone: string): string {
 
 export function buildTelUrl(phone: string): string {
   const sanitized = sanitizePhoneForTel(phone);
-  return sanitized ? `tel:${sanitized}` : '#contact';
+  return sanitized ? `tel:${sanitized}` : '/request-consultation';
 }
 
 export function buildWhatsAppUrl(whatsappNumber: string, message?: string): string {
   const digits = sanitizePhoneForWhatsApp(whatsappNumber);
-  if (!digits) return '#contact';
+  if (!digits) return '/request-consultation';
   const cleanMessage = (message ?? '').trim();
   if (!cleanMessage) {
     return `https://wa.me/${digits}`;
@@ -132,7 +132,7 @@ function checkStringBounds(
   max: number,
   label: string
 ): string | null {
-  const trimmed = value.trim();
+  const trimmed = (value ?? '').trim();
   if (trimmed.length < min) {
     return min === 1 ? `${label} is required.` : `${label} must be at least ${min} characters.`;
   }
@@ -147,11 +147,30 @@ export function validateSiteSettings(
 ): ValidationResult<SiteSettingsFormInput> {
   const errors: Record<string, string> = {};
 
-  const checks: Array<[keyof SiteSettingsFormInput, number, number, string]> = [
+  const checks: Array<
+    [Exclude<keyof SiteSettingsFormInput, 'heroImageUrls'>, number, number, string]
+  > = [
     ['businessName', 1, 80, 'Business name'],
     ['ownerName', 1, 80, 'Owner name'],
+    ['heroEyebrow', 1, 120, 'Hero eyebrow'],
     ['heroHeadline', 1, 140, 'Hero headline'],
     ['heroSubheadline', 1, 320, 'Hero description'],
+    ['crossSub1Tag', 1, 80, 'Subsection 1 tag'],
+    ['crossSub1Title', 1, 120, 'Subsection 1 title'],
+    ['crossSub1Description', 1, 320, 'Subsection 1 description'],
+    ['crossSub2Tag', 1, 80, 'Subsection 2 tag'],
+    ['crossSub2Title', 1, 120, 'Subsection 2 title'],
+    ['crossSub2Description', 1, 320, 'Subsection 2 description'],
+    ['crossSub3Tag', 1, 80, 'Subsection 3 tag'],
+    ['crossSub3Title', 1, 120, 'Subsection 3 title'],
+    ['crossSub3Description', 1, 320, 'Subsection 3 description'],
+    ['collectionsHeadline', 1, 140, 'Collections headline'],
+    ['collectionsSubtitle', 1, 320, 'Collections subtitle'],
+    ['portfolioHeadline', 1, 140, 'Portfolio headline'],
+    ['portfolioSubtitle', 1, 320, 'Portfolio subtitle'],
+    ['consultationHeadline', 1, 140, 'Consultation headline'],
+    ['consultationDescription', 1, 360, 'Consultation description'],
+    ['consultationBadge', 1, 80, 'Consultation badge'],
     ['aboutHeadline', 1, 120, 'About headline'],
     ['aboutDescription', 1, 1200, 'About description'],
     ['phoneNumber', 5, 30, 'Phone number'],
@@ -168,8 +187,36 @@ export function validateSiteSettings(
     if (err) errors[key] = err;
   }
 
-  if (!isSafeImageUrl(input.heroImageUrl)) {
+  const rawSlideUrls =
+    Array.isArray(input.heroImageUrls) && input.heroImageUrls.length > 0
+      ? input.heroImageUrls.map((u) => String(u).trim()).filter(Boolean)
+      : input.heroImageUrl?.trim()
+        ? [input.heroImageUrl.trim()]
+        : [];
+
+  if (rawSlideUrls.length === 0) {
+    errors.heroImageUrl = 'At least one hero image is required.';
+    errors.heroImageUrls = 'Add at least one image to the hero slideshow.';
+  } else if (rawSlideUrls.length > 10) {
+    errors.heroImageUrls = 'Hero slideshow can include at most 10 images.';
+  } else {
+    const invalidSlide = rawSlideUrls.find((url) => !isSafeImageUrl(url));
+    if (invalidSlide) {
+      errors.heroImageUrl =
+        'Every hero image must be an https:// URL or a /images/... path (max 500 chars).';
+      errors.heroImageUrls =
+        'Every slideshow image must be an https:// URL or a /images/... path (max 500 chars).';
+    }
+  }
+
+  const primaryHeroUrl = rawSlideUrls[0] ?? input.heroImageUrl?.trim() ?? '';
+  if (!isSafeImageUrl(primaryHeroUrl)) {
     errors.heroImageUrl = 'Hero image must be an https:// URL or a /images/... path (max 500 chars).';
+  }
+
+  if (!isSafeImageUrl(input.consultationImageUrl ?? '')) {
+    errors.consultationImageUrl =
+      'Consultation image must be an https:// URL or a /images/... path (max 500 chars).';
   }
 
   if (sanitizePhoneForWhatsApp(input.whatsappNumber).length < 7) {
@@ -190,9 +237,28 @@ export function validateSiteSettings(
     sanitized: {
       businessName: input.businessName.trim(),
       ownerName: input.ownerName.trim(),
+      heroEyebrow: input.heroEyebrow.trim(),
       heroHeadline: input.heroHeadline.trim(),
       heroSubheadline: input.heroSubheadline.trim(),
-      heroImageUrl: input.heroImageUrl.trim(),
+      heroImageUrl: primaryHeroUrl,
+      heroImageUrls: rawSlideUrls,
+      crossSub1Tag: input.crossSub1Tag.trim(),
+      crossSub1Title: input.crossSub1Title.trim(),
+      crossSub1Description: input.crossSub1Description.trim(),
+      crossSub2Tag: input.crossSub2Tag.trim(),
+      crossSub2Title: input.crossSub2Title.trim(),
+      crossSub2Description: input.crossSub2Description.trim(),
+      crossSub3Tag: input.crossSub3Tag.trim(),
+      crossSub3Title: input.crossSub3Title.trim(),
+      crossSub3Description: input.crossSub3Description.trim(),
+      collectionsHeadline: input.collectionsHeadline.trim(),
+      collectionsSubtitle: input.collectionsSubtitle.trim(),
+      portfolioHeadline: input.portfolioHeadline.trim(),
+      portfolioSubtitle: input.portfolioSubtitle.trim(),
+      consultationHeadline: input.consultationHeadline.trim(),
+      consultationDescription: input.consultationDescription.trim(),
+      consultationImageUrl: input.consultationImageUrl.trim(),
+      consultationBadge: input.consultationBadge.trim(),
       aboutHeadline: input.aboutHeadline.trim(),
       aboutDescription: input.aboutDescription.trim(),
       phoneNumber: input.phoneNumber.trim(),
@@ -259,11 +325,21 @@ export function validateProject(input: ProjectFormInput): ValidationResult<Proje
 export function validateService(input: ServiceFormInput): ValidationResult<ServiceFormInput> {
   const errors: Record<string, string> = {};
 
-  const titleErr = checkStringBounds(input.title, 1, 100, 'Service title');
+  const titleErr = checkStringBounds(input.title, 1, 100, 'Collection title');
   if (titleErr) errors.title = titleErr;
 
-  const descErr = checkStringBounds(input.description, 1, 400, 'Service description');
+  const tagErr = checkStringBounds(input.categoryTag, 1, 100, 'Category subtitle');
+  if (tagErr) errors.categoryTag = tagErr;
+
+  const spacesErr = checkStringBounds(input.idealSpaces, 1, 140, 'Ideal spaces');
+  if (spacesErr) errors.idealSpaces = spacesErr;
+
+  const descErr = checkStringBounds(input.description, 1, 500, 'Collection description');
   if (descErr) errors.description = descErr;
+
+  if (!isSafeImageUrl(input.imageUrl)) {
+    errors.imageUrl = 'Image must be an https:// URL or a /images/... path (max 500 chars).';
+  }
 
   const sortOrder = Number(input.sortOrder);
   if (!Number.isFinite(sortOrder) || sortOrder < 0 || sortOrder > 1000) {
@@ -279,7 +355,10 @@ export function validateService(input: ServiceFormInput): ValidationResult<Servi
     errors: {},
     sanitized: {
       title: input.title.trim(),
+      categoryTag: input.categoryTag.trim(),
+      idealSpaces: input.idealSpaces.trim(),
       description: input.description.trim(),
+      imageUrl: input.imageUrl.trim(),
       sortOrder: Math.round(sortOrder),
       active: Boolean(input.active),
     },
@@ -355,4 +434,3 @@ export function validateFaq(input: FaqFormInput): ValidationResult<FaqFormInput>
     },
   };
 }
-
