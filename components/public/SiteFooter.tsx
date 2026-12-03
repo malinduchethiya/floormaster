@@ -26,9 +26,15 @@ export function SiteFooter({ settings }: SiteFooterProps) {
           <div className="lg:col-span-5">
             <Link
               href="/"
-              className="font-display text-3xl sm:text-4xl font-normal text-white"
+              aria-label={`${brandLabel} home`}
+              className="inline-flex items-center"
             >
-              {brandLabel}
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/logo.png"
+                alt={brandLabel}
+                className="h-14 sm:h-16 w-auto object-contain bg-white px-3.5 py-2 rounded-xl"
+              />
             </Link>
 
             <p className="max-w-[380px] mt-3.5 text-base leading-[1.75] text-white/90 font-normal">

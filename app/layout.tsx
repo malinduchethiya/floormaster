@@ -25,6 +25,11 @@ export const metadata: Metadata = {
   title: 'Floor Master — Architectural Flooring & Surface Craft in Sri Lanka',
   description:
     'From architectural titanium flooring to diamond concrete cutting, polishing, seamless epoxy systems, timber flooring, and waterproofing across Sri Lanka.',
+  icons: {
+    icon: '/favicon.png',
+    shortcut: '/favicon.png',
+    apple: '/favicon.png',
+  },
   openGraph: {
     title: 'Floor Master — Architectural Flooring & Surface Craft',
     description:

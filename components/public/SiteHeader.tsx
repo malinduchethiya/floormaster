@@ -93,13 +93,18 @@ export function SiteHeader({ settings }: SiteHeaderProps) {
       }`}
     >
       <div className="w-[min(1400px,calc(100%-32px))] md:w-[min(1400px,calc(100%-64px))] mx-auto h-20 md:h-24 flex items-center justify-between gap-8">
-        {/* Zone 1: Editorial Brand Wordmark */}
+        {/* Zone 1: Floor Master Brand Logo */}
         <Link
           href="/"
           aria-label={`${brandLabel} home`}
-          className="bg-transparent font-display text-2xl md:text-3xl font-normal tracking-[-0.01em] text-white whitespace-nowrap shrink-0"
+          className="inline-flex items-center shrink-0"
         >
-          {brandLabel}
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/logo.png"
+            alt={brandLabel}
+            className="h-12 md:h-14 w-auto object-contain bg-white/95 px-3 py-1.5 rounded-xl"
+          />
         </Link>
 
         {/* Zone 2: Single-Line Editorial Navigation Links */}
