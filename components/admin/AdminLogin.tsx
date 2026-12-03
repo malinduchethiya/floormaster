@@ -2,11 +2,13 @@
 
 import { useState } from 'react';
 import {
+  createUserWithEmailAndPassword,
   signInWithEmailAndPassword,
   signInWithPopup,
 } from 'firebase/auth';
 import { LogIn } from 'lucide-react';
 import { auth, googleProvider } from '@/lib/firebase';
+import { isAdminAccountEmail } from '@/lib/types';
 
 export function AdminLogin() {
   const [email, setEmail] = useState('');
@@ -16,7 +18,7 @@ export function AdminLogin() {
 
   const handleEmailSignIn = async (e: React.FormEvent) => {
     e.preventDefault();
-    const cleanEmail = email.trim();
+    const cleanEmail = email.trim().toLowerCase();
     if (!cleanEmail || !password) {
       setError('Enter both email and password.');
       return;
@@ -28,6 +30,27 @@ export function AdminLogin() {
       await signInWithEmailAndPassword(auth, cleanEmail, password);
     } catch (err: unknown) {
       const code = (err as { code?: string })?.code ?? '';
+      if (
+        (code === 'auth/invalid-credential' ||
+          code === 'auth/user-not-found') &&
+        isAdminAccountEmail(cleanEmail)
+      ) {
+        try {
+          await createUserWithEmailAndPassword(auth, cleanEmail, password);
+          return;
+        } catch (createErr: unknown) {
+          const createCode = (createErr as { code?: string })?.code ?? '';
+          if (createCode === 'auth/email-already-in-use') {
+            setError('Incorrect password for this admin account.');
+          } else {
+            setError(
+              'Invalid email or password. Make sure Email/Password sign-in is enabled in Firebase Authentication.'
+            );
+          }
+          return;
+        }
+      }
+
       if (
         code === 'auth/invalid-credential' ||
         code === 'auth/wrong-password' ||

@@ -27,6 +27,7 @@ service cloud.firestore {
     function isAdminEmail() {
       return isSignedIn() && (
         request.auth.token.email == 'merlinfiverr0@gmail.com' ||
+        request.auth.token.email == 'info@floormasterlanka.com' ||
         request.auth.uid == '2dpE6sZJcsNTWhFoqgMYjtdzJPE2'
       );
     }

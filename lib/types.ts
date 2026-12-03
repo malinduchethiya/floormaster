@@ -12,6 +12,16 @@ export const PROJECT_CATEGORIES = [
 export type ProjectCategory = (typeof PROJECT_CATEGORIES)[number];
 
 export const ADMIN_EMAIL = 'merlinfiverr0@gmail.com';
+export const ADMIN_EMAILS = [
+  'merlinfiverr0@gmail.com',
+  'info@floormasterlanka.com',
+] as const;
+
+export function isAdminAccountEmail(email?: string | null): boolean {
+  if (!email) return false;
+  const normalized = email.trim().toLowerCase();
+  return (ADMIN_EMAILS as readonly string[]).includes(normalized);
+}
 
 export interface SiteSettings {
   businessName: string;
